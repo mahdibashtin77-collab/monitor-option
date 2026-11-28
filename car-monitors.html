@@ -392,10 +392,16 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+
 async function loadPublicProducts() {
   const grid = document.getElementById("productsGrid");
+  const moreButton = document.getElementById("loadMoreProducts");
+
+  const PAGE_SIZE = 12;
+  let visibleCount = 0;
 
   grid.textContent = "در حال دریافت محصولات...";
+  moreButton.hidden = true;
 
   const { data: products, error } = await db
     .from("products")
@@ -414,72 +420,86 @@ async function loadPublicProducts() {
     return;
   }
 
-  
-grid.innerHTML = products.map((p, index) => {
-  const image = p.image_url || "";
+  function renderProducts() {
+    const nextProducts = products.slice(
+      visibleCount,
+      visibleCount + PAGE_SIZE
+    );
 
-  return `
-    <button type="button"
-      class="product-card"
-      data-product-index="${index}">
+    grid.insertAdjacentHTML("beforeend", nextProducts.map((p, index) => {
+      const productIndex = visibleCount + index;
+      const image = p.image_url || "";
 
+      return `
+        <button type="button"
+          class="product-card"
+          data-product-index="${productIndex}">
+
+          ${image ? `
+            <img
+              src="${escapeProduct(image)}"
+              alt="${escapeProduct(p.name)}"
+              loading="lazy"
+            >
+          ` : ""}
+
+          <h3>${escapeProduct(p.name)}</h3>
+
+          <div class="product-price">
+            ${p.price == null
+              ? "تماس برای قیمت"
+              : Number(p.price).toLocaleString("fa-IR") + " تومان"}
+          </div>
+
+          <div class="product-hint">مشاهده جزئیات محصول</div>
+        </button>
+      `;
+    }).join(""));
+
+    visibleCount += nextProducts.length;
+    moreButton.hidden = visibleCount >= products.length;
+  }
+
+  grid.innerHTML = "";
+  moreButton.onclick = renderProducts;
+
+  grid.onclick = function(event) {
+    const card = event.target.closest("[data-product-index]");
+    if (!card) return;
+
+    const product = products[Number(card.dataset.productIndex)];
+    if (!product) return;
+
+    const image = product.image_url || "";
+
+    document.getElementById("productModalContent").innerHTML = `
       ${image ? `
-        <img
+        <img class="product-modal-image"
           src="${escapeProduct(image)}"
-          alt="${escapeProduct(p.name)}"
-          loading="lazy"
-        >
+          alt="${escapeProduct(product.name)}">
       ` : ""}
 
-      <h3>${escapeProduct(p.name)}</h3>
+      <h2>${escapeProduct(product.name)}</h2>
+      <p>برند: ${escapeProduct(product.brand)}</p>
+      <p>مدل: ${escapeProduct(product.model)}</p>
 
-      <div class="product-price">
-        ${p.price == null
-          ? "تماس برای قیمت"
-          : Number(p.price).toLocaleString("fa-IR") + " تومان"}
+      <div class="product-modal-description">
+        ${escapeProduct(product.description)}
       </div>
 
-      <div class="product-hint">مشاهده جزئیات محصول</div>
-    </button>
-  `;
-}).join("");
+      <p class="product-modal-price">
+        ${product.price == null
+          ? "تماس برای اطلاع از قیمت"
+          : Number(product.price).toLocaleString("fa-IR") + " تومان"}
+      </p>
 
-grid.onclick = function(event) {
-  const card = event.target.closest("[data-product-index]");
-  if (!card) return;
+      <a class="btn" href="tel:09398789167">تماس برای خرید</a>
+    `;
 
-  const product = products[Number(card.dataset.productIndex)];
-  if (!product) return;
+    document.getElementById("productModal").hidden = false;
+  };
 
-  const image = product.image_url || "";
-
-  document.getElementById("productModalContent").innerHTML = `
-    ${image ? `
-      <img class="product-modal-image"
-        src="${escapeProduct(image)}"
-        alt="${escapeProduct(product.name)}">
-    ` : ""}
-
-    <h2>${escapeProduct(product.name)}</h2>
-    <p>برند: ${escapeProduct(product.brand)}</p>
-    <p>مدل: ${escapeProduct(product.model)}</p>
-
-    <div class="product-modal-description">
-      ${escapeProduct(product.description)}
-    </div>
-
-    <p class="product-modal-price">
-      ${product.price == null
-        ? "تماس برای اطلاع از قیمت"
-        : Number(product.price).toLocaleString("fa-IR") + " تومان"}
-    </p>
-
-    <a class="btn" href="tel:09398789167">تماس برای خرید</a>
-  `;
-
-  document.getElementById("productModal").hidden = false;
-};
-
+  renderProducts();
 }
 
 function escapeProduct(value) {
@@ -491,6 +511,7 @@ function escapeProduct(value) {
     "'":"&#39;"
   }[c]));
 }
+
  
 loadPublicProducts();
 
