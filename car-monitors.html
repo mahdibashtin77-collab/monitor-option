@@ -526,9 +526,8 @@ document.getElementById("productsGrid").onclick = function(event) {
     ` : ""}
 
     <h2>${escapeProduct(product.name)}</h2>
-    <p>برند: ${escapeProduct(product.brand)}</p>
-    <p>مدل: ${escapeProduct(product.model)}</p>
-
+    ${product.brand ? `<p>برند: ${escapeProduct(product.brand)}</p>` : ""}
+${product.model ? `<p>مدل: ${escapeProduct(product.model)}</p>` : ""}
     <div class="product-modal-description">
       ${escapeProduct(product.description)}
     </div>
