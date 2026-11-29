@@ -348,7 +348,19 @@ statusBox.textContent =
 return;
 }
 
-const html = products.map(product=>{
+const searchText = searchInput.value.trim().toLowerCase();
+
+const filteredProducts = products.filter(product =>
+  String(product.name || "").toLowerCase().includes(searchText)
+);
+
+if(filteredProducts.length === 0){
+  statusBox.style.display = "block";
+  statusBox.textContent = "محصولی یافت نشد.";
+  return;
+}
+
+const html = filteredProducts.map(product=>{
 
 const image = safeImage(product.image_url);
 
@@ -361,29 +373,21 @@ loading="lazy">`
 
 return `
 <article class="card">
-
 ${imageHTML}
-
 <h2>${escapeHTML(product.name)}</h2>
-
-<div class="price">
-${formatPrice(product.price)}
-</div>
-
-<button class="details-btn"
-type="button"
+<div class="price">${formatPrice(product.price)}</div>
+<button class="details-btn" type="button"
 onclick="toggleDetails(this)">
 مشاهده توضیحات
 </button>
-
 <div class="description">
-${escapeHTML(product.description || "توضیحاتی برای این محصول ثبت نشده است.")}
-${product.brand ? `<p>برند خودرو: ${escapeHTML(product.brand)}</p>` : ""}
-${product.model ? `<p>مدل خودرو: ${escapeHTML(product.model)}</p>` : ""}
+${escapeHTML(product.description || "توضیحاتی ثبت نشده است.")}
+${product.brand ? `<p>برند: ${escapeHTML(product.brand)}</p>` : ""}
+${product.model ? `<p>مدل: ${escapeHTML(product.model)}</p>` : ""}
 </div>
-
 </article>
 `;
+}).join("");
 
 }).join("");
 
