@@ -400,41 +400,52 @@ const db = window.supabase.createClient(
 );
 
 
+
+const PAGE_SIZE = 12;
+let loadedProducts = [];
+let currentOffset = 0;
+let isLoadingProducts = false;
+
 async function loadPublicProducts() {
   const grid = document.getElementById("productsGrid");
   const moreButton = document.getElementById("loadMoreProducts");
 
-  const PAGE_SIZE = 12;
-  let visibleCount = 0;
+  if (isLoadingProducts) return;
 
-  grid.textContent = "در حال دریافت محصولات...";
+  isLoadingProducts = true;
+  moreButton.disabled = true;
   moreButton.hidden = true;
 
-  const { data: products, error } = await db
-    .from("products")
-    .select("id,name,brand,model,description,price,image_url,is_active")
-    .eq("is_active", true)
-    .order("id", { ascending: false });
-
-  if (error) {
-    console.error("Products error:", error);
-    grid.textContent = "خطای دریافت محصولات: " + error.message;
-    return;
+  if (currentOffset === 0) {
+    grid.textContent = "در حال دریافت محصولات...";
   }
 
-  if (!products || products.length === 0) {
-    grid.textContent = "محصولی برای نمایش پیدا نشد.";
-    return;
-  }
+  try {
+    const { data: products, error } = await db
+      .from("products")
+      .select("id,name,brand,model,description,price,image_url,is_active")
+      .eq("is_active", true)
+      .order("id", { ascending: false })
+      .range(currentOffset, currentOffset + PAGE_SIZE);
 
-  function renderProducts() {
-    const nextProducts = products.slice(
-      visibleCount,
-      visibleCount + PAGE_SIZE
-    );
+    if (error) throw error;
 
-    grid.insertAdjacentHTML("beforeend", nextProducts.map((p, index) => {
-      const productIndex = visibleCount + index;
+    if (!products || products.length === 0) {
+      if (currentOffset === 0) {
+        grid.textContent = "محصولی برای نمایش پیدا نشد.";
+      }
+      moreButton.hidden = true;
+      return;
+    }
+
+    const hasMore = products.length > PAGE_SIZE;
+    const visibleProducts = products.slice(0, PAGE_SIZE);
+
+    const startIndex = loadedProducts.length;
+    loadedProducts.push(...visibleProducts);
+
+    const html = visibleProducts.map((p, index) => {
+      const productIndex = startIndex + index;
       const image = p.image_url || "";
 
       return `
@@ -447,6 +458,7 @@ async function loadPublicProducts() {
               src="${escapeProduct(image)}"
               alt="${escapeProduct(p.name)}"
               loading="lazy"
+              decoding="async"
             >
           ` : ""}
 
@@ -461,65 +473,78 @@ async function loadPublicProducts() {
           <div class="product-hint">مشاهده جزئیات محصول</div>
         </button>
       `;
-    }).join(""));
+    }).join("");
 
-    visibleCount += nextProducts.length;
-    moreButton.hidden = visibleCount >= products.length;
+    if (currentOffset === 0) {
+      grid.innerHTML = html;
+    } else {
+      grid.insertAdjacentHTML("beforeend", html);
+    }
+
+    currentOffset += visibleProducts.length;
+    moreButton.hidden = !hasMore;
+
+  } catch (error) {
+    console.error("Products error:", error);
+    grid.insertAdjacentHTML(
+      "beforeend",
+      '<p class="muted">دریافت محصولات با مشکل مواجه شد. دوباره تلاش کنید.</p>'
+    );
+    moreButton.hidden = false;
+  } finally {
+    isLoadingProducts = false;
+    moreButton.disabled = false;
   }
-
-  grid.innerHTML = "";
-  moreButton.onclick = renderProducts;
-
-  grid.onclick = function(event) {
-    const card = event.target.closest("[data-product-index]");
-    if (!card) return;
-
-    const product = products[Number(card.dataset.productIndex)];
-    if (!product) return;
-
-    const image = product.image_url || "";
-
-    document.getElementById("productModalContent").innerHTML = `
-      ${image ? `
-        <img class="product-modal-image"
-          src="${escapeProduct(image)}"
-          alt="${escapeProduct(product.name)}">
-      ` : ""}
-
-      <h2>${escapeProduct(product.name)}</h2>
-      <p>برند: ${escapeProduct(product.brand)}</p>
-      <p>مدل: ${escapeProduct(product.model)}</p>
-
-      <div class="product-modal-description">
-        ${escapeProduct(product.description)}
-      </div>
-
-      <p class="product-modal-price">
-        ${product.price == null
-          ? "تماس برای اطلاع از قیمت"
-          : Number(product.price).toLocaleString("fa-IR") + " تومان"}
-      </p>
-
-      <a class="btn" href="tel:09398789167">تماس برای خرید</a>
-    `;
-
-    document.getElementById("productModal").hidden = false;
-  };
-
-  renderProducts();
 }
 
 function escapeProduct(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[c]));
 }
 
- 
+document.getElementById("loadMoreProducts").onclick = loadPublicProducts;
+
+document.getElementById("productsGrid").onclick = function(event) {
+  const card = event.target.closest("[data-product-index]");
+  if (!card) return;
+
+  const product = loadedProducts[Number(card.dataset.productIndex)];
+  if (!product) return;
+
+  const image = product.image_url || "";
+
+  document.getElementById("productModalContent").innerHTML = `
+    ${image ? `
+      <img class="product-modal-image"
+        src="${escapeProduct(image)}"
+        alt="${escapeProduct(product.name)}">
+    ` : ""}
+
+    <h2>${escapeProduct(product.name)}</h2>
+    <p>برند: ${escapeProduct(product.brand)}</p>
+    <p>مدل: ${escapeProduct(product.model)}</p>
+
+    <div class="product-modal-description">
+      ${escapeProduct(product.description)}
+    </div>
+
+    <p class="product-modal-price">
+      ${product.price == null
+        ? "تماس برای اطلاع از قیمت"
+        : Number(product.price).toLocaleString("fa-IR") + " تومان"}
+    </p>
+
+    <a class="btn" href="tel:09398789167">تماس برای خرید</a>
+  `;
+
+  document.getElementById("productModal").hidden = false;
+};
+
 loadPublicProducts();
 
 const productModal = document.getElementById("productModal");
