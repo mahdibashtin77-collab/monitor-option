@@ -536,7 +536,11 @@ ${product.model ? `<p>مدل: ${escapeProduct(product.model)}</p>` : ""}
   document.getElementById("productModal").hidden = false;
 };
 
-loadPublicProducts();
+if ("requestIdleCallback" in window) {
+  requestIdleCallback(() => loadPublicProducts());
+} else {
+  setTimeout(loadPublicProducts, 300);
+}
 
 const productModal = document.getElementById("productModal");
 
