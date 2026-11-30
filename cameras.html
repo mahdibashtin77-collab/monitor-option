@@ -177,108 +177,43 @@ footer{
 <footer>
   مانیتور آپشن | نصب و خدمات تجهیزات خودرو
 </footer>
+<main class="container">
 
-<script>
-const STORAGE_URL =
-"https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/";
+<h1>انواع دوربین خودرو</h1>
 
-function storageImage(path) {
-  return STORAGE_URL + path.split("/")
-    .map(part => encodeURIComponent(part))
-    .join("/");
-}
+<h2>دوربین دنده‌عقب</h2>
+<section class="cards">
 
-const galleries = {
-  reverse: {
-    title: "تصاویر دوربین دنده‌عقب",
-    images: [
-      {
-        src: "Camera/Dorbin_2_kare.jpg",
-        alt: "دوربین دنده‌عقب"
-      },
-      {
-        src: "Camera/Dorbin_90_daraje.jpg",
-        alt: "دوربین ۹۰ درجه"
-      }
-    ]
-  },
+  <article class="card">
+    <img src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Dorbin_2_kare.jpg" alt="دوربین دنده‌عقب">
+    <h2>دوربین دنده‌عقب</h2>
+  </article>
 
-  dashcam: {
-    title: "تصاویر دوربین ثبت وقایع",
-    images: [
-      {
-        src: "Camera/Sabt_vaghaye_70_mai.jpg",
-        alt: "دوربین ثبت وقایع"
-      },
-      {
-        src: "Camera/Sabt_vaghaye 2.jpg",
-        alt: "دوربین ثبت وقایع"
-      }
-    ]
-  }
-};
+  <article class="card">
+    <img src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Dorbin_90_daraje.jpg" alt="دوربین ۹۰ درجه">
+    <h2>دوربین ۹۰ درجه</h2>
+  </article>
 
-function openGallery(type) {
-  const modal = document.getElementById("galleryModal");
-  const content = document.getElementById("modalContent");
+</section>
 
-  if (type === "360") {
-    content.innerHTML = `
-      <h2>دوربین ۳۶۰ درجه</h2>
-      <p class="notice">
-        تصاویر این بخش هنوز اضافه نشده است.
-      </p>
-    `;
-  } else {
-    const data = galleries[type];
+<h2>دوربین ثبت وقایع</h2>
+<section class="cards">
 
-    content.innerHTML = `
-      <h2>${data.title}</h2>
-      <div class="gallery">
-        ${data.images.map((item, index) => `
-          <img
-            src="${storageImage(item.src)}"
-            alt="${item.alt}"
-            loading="lazy"
-            onclick="showLargeImage('${type}', ${index})"
-            onerror="this.style.display='none'">
-        `).join("")}
-      </div>
-    `;
-  }
+  <article class="card">
+    <img src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Sabt_vaghaye_70_mai.jpg" alt="دوربین ثبت وقایع">
+    <h2>دوربین ثبت وقایع</h2>
+  </article>
 
-  modal.style.display = "block";
-  document.body.style.overflow = "hidden";
-}
+  <article class="card">
+    <img src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Sabt_vaghaye%202.jpg" alt="دوربین ثبت وقایع">
+    <h2>دوربین ثبت وقایع</h2>
+  </article>
 
-function showLargeImage(type, index) {
-  const item = galleries[type].images[index];
+</section>
 
-  document.getElementById("modalContent").innerHTML = `
-    <h2>${item.alt}</h2>
-    <img
-      src="${storageImage(item.src)}"
-      alt="${item.alt}"
-      style="width:100%;max-width:750px;border-radius:10px">
-    <p>
-      <button onclick="openGallery('${type}')">
-        بازگشت به تصاویر
-      </button>
-    </p>
-  `;
-}
+<h2>دوربین ۳۶۰ درجه</h2>
+<p class="notice">تصاویر این بخش هنوز اضافه نشده است.</p>
 
-function closeGallery() {
-  document.getElementById("galleryModal").style.display = "none";
-  document.body.style.overflow = "auto";
-}
-
-function closeOutside(event) {
-  if (event.target.id === "galleryModal") {
-    closeGallery();
-  }
-}
-</script>
-
+</main>
 </body>
 </html>
