@@ -183,7 +183,7 @@ const STORAGE_URL =
 
 function loadPortfolioImages() {
   document.querySelectorAll("[data-storage]").forEach(img => {
-    img.src = STORAGE_URL + img.dataset.storage;
+    img.src = STORAGE_URL + encodeURI(img.dataset.storage);
   });
 }
 
