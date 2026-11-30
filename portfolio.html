@@ -170,5 +170,17 @@ section{padding:17px}
 <footer>
 <div class="wrap">مانیتور آپشن | MONITOR OPTION — نصب و تعمیر مانیتور خودرو</div>
 </footer>
+  <script>
+const STORAGE_URL =
+"https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/";
+
+function loadPortfolioImages() {
+  document.querySelectorAll("[data-storage]").forEach(img => {
+    img.src = STORAGE_URL + img.dataset.storage;
+  });
+}
+
+loadPortfolioImages();
+  </script>
 </body>
 </html>
