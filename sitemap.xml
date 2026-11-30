@@ -7,4 +7,9 @@
   <url><loc>https://monitoroption.ir/cameras.html</loc></url>
   <url><loc>https://monitoroption.ir/portfolio.html</loc></url>
   <url><loc>https://monitoroption.ir/contact.html</loc></url>
+  <url>
+  <loc>https://monitoroption.ir/products.html</loc>
+  <changefreq>weekly</changefreq>
+  <priority>0.9</priority>
+</url>
 </urlset>
