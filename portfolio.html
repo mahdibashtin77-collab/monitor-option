@@ -177,32 +177,23 @@ section{padding:17px}
 <a href="tel:09398789167">تماس: 09398789167</a>
 </div>
 </footer>
-  <script>
+<script>
 const STORAGE_URL =
 "https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/";
 
-const images = document.querySelectorAll("[data-storage]");
+document.querySelectorAll("img[data-storage]").forEach(img => {
+  const path = img.dataset.storage
+    .split("/")
+    .map(part => encodeURIComponent(part))
+    .join("/");
 
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const img = entry.target;
-        img.src = STORAGE_URL + encodeURI(img.dataset.storage);
-        img.removeAttribute("data-storage");
-        obs.unobserve(img);
-      }
-    });
-  }, {
-    rootMargin: "200px"
-  });
+  img.onerror = function() {
+    console.error("تصویر بارگذاری نشد:", path);
+  };
 
-  images.forEach(img => observer.observe(img));
-} else {
-  images.forEach(img => {
-    img.src = STORAGE_URL + encodeURI(img.dataset.storage);
-  });
-}
+  img.src = STORAGE_URL + path;
+  img.removeAttribute("data-storage");
+});
 </script>
 </body>
 </html>
