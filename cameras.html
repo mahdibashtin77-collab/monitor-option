@@ -225,7 +225,9 @@ function openGallery(type) {
   if (type === "360") {
     content.innerHTML = `
       <h2>دوربین ۳۶۰ درجه</h2>
-      <p class="notice">برای این بخش هنوز تصویر نمونه محصول اضافه نشده است.</p>
+      <p class="notice">
+        تصاویر این بخش هنوز اضافه نشده است.
+      </p>
     `;
   } else {
     const data = galleries[type];
@@ -233,9 +235,13 @@ function openGallery(type) {
     content.innerHTML = `
       <h2>${data.title}</h2>
       <div class="gallery">
-        ${data.images.map(item => `
-          <img src="${item.src}" alt="${item.alt}" loading="lazy"
-               onclick="showLargeImage('${item.src}','${item.alt}')">
+        ${data.images.map((item, index) => `
+          <img
+            src="${storageImage(item.src)}"
+            alt="${item.alt}"
+            loading="lazy"
+            onclick="showLargeImage('${type}', ${index})"
+            onerror="this.style.display='none'">
         `).join("")}
       </div>
     `;
@@ -245,12 +251,20 @@ function openGallery(type) {
   document.body.style.overflow = "hidden";
 }
 
-function showLargeImage(src, alt) {
+function showLargeImage(type, index) {
+  const item = galleries[type].images[index];
+
   document.getElementById("modalContent").innerHTML = `
-    <h2>${alt}</h2>
-    <img src="${src}" alt="${alt}"
-         style="width:100%;max-width:750px;border-radius:10px">
-    <p><button onclick="openGallery('reverse')">بازگشت</button></p>
+    <h2>${item.alt}</h2>
+    <img
+      src="${storageImage(item.src)}"
+      alt="${item.alt}"
+      style="width:100%;max-width:750px;border-radius:10px">
+    <p>
+      <button onclick="openGallery('${type}')">
+        بازگشت به تصاویر
+      </button>
+    </p>
   `;
 }
 
