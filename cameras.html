@@ -4,44 +4,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دوربین خودرو | مانیتور آپشن</title>
-<meta name="description" content="انواع دوربین دنده عقب، دوربین ثبت وقایع و دوربین ۳۶۰ درجه خودرو در مانیتور آپشن.">
+
+<title>انواع دوربین خودرو | مانیتور آپشن</title>
+<meta name="description" content="انواع دوربین دنده عقب، دوربین ثبت وقایع و دوربین ۳۶۰ درجه خودرو. آشنایی با امکانات و خدمات نصب دوربین خودرو در مانیتور آپشن.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://monitoroption.ir/cameras.html">
 
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   font-family:Tahoma,Arial,sans-serif;
   background:#111;
   color:#fff;
-  line-height:1.8;
+  line-height:1.9;
 }
+
 nav{
   text-align:center;
   padding:12px;
   background:#1b1b1b;
 }
+
 nav a{
   color:#d6ad55;
   text-decoration:none;
   margin:0 9px;
   font-size:14px;
 }
-h1{
-  text-align:center;
-  color:#d6ad55;
-  margin:25px 10px;
-}
+
 .container{
   max-width:1100px;
   margin:auto;
   padding:15px;
 }
+
+h1,h2{
+  color:#d6ad55;
+}
+
+h1{
+  text-align:center;
+  margin:25px 10px;
+}
+
+.section-title{
+  margin-top:35px;
+  border-bottom:1px solid #8e6d32;
+  padding-bottom:8px;
+}
+
 .cards{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
   gap:20px;
 }
+
 .card{
   background:#1d1d1d;
   border:1px solid #b18a3b;
@@ -49,75 +68,79 @@ h1{
   padding:12px;
   text-align:center;
 }
+
 .card img{
   width:100%;
+  height:auto;
   border-radius:8px;
-  cursor:pointer;
+  display:block;
 }
+
 .card h2{
-  color:#d6ad55;
   font-size:18px;
 }
+
 .card p{
   color:#ddd;
   font-size:14px;
 }
-.card button{
-  background:#d6ad55;
-  color:#111;
-  border:0;
-  border-radius:7px;
-  padding:9px 18px;
-  cursor:pointer;
-  font-weight:bold;
-}
-.modal{
-  display:none;
-  position:fixed;
-  z-index:9999;
-  inset:0;
-  background:rgba(0,0,0,.95);
-  overflow:auto;
-  padding:25px 12px;
-}
-.modal-content{
-  max-width:850px;
-  margin:35px auto;
-  text-align:center;
-}
-.close{
-  position:fixed;
-  top:8px;
-  left:18px;
-  color:#fff;
-  font-size:38px;
-  cursor:pointer;
-  z-index:10000;
-}
-.gallery{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:15px;
-}
-.gallery img{
-  width:100%;
+
+.description{
+  color:#ddd;
+  background:#1b1b1b;
   border-radius:10px;
-  border:1px solid #d6ad55;
-  cursor:pointer;
+  padding:15px;
+  margin-top:15px;
 }
-.modal h2{
-  color:#d6ad55;
-}
+
 .notice{
   color:#eee;
   background:#252525;
   padding:18px;
   border-radius:10px;
 }
+
 footer{
   text-align:center;
   padding:25px;
   color:#aaa;
+  margin-top:30px;
+}
+
+footer a{
+  color:#d6ad55;
+  text-decoration:none;
+}
+
+.floating-contact{
+  position:fixed;
+  bottom:15px;
+  right:12px;
+  z-index:99999;
+  background:#1d1d1d;
+  border:1px solid #d6ad55;
+  border-radius:12px;
+  padding:10px 16px;
+  text-align:center;
+  box-shadow:0 3px 12px #000;
+}
+
+.floating-contact div{
+  color:white;
+  font-weight:bold;
+}
+
+.floating-contact a{
+  color:#d6ad55;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+@media(max-width:600px){
+  nav a{
+    display:inline-block;
+    margin:3px 5px;
+  }
 }
 </style>
 </head>
@@ -135,85 +158,99 @@ footer{
 </nav>
 
 <main class="container">
-  <h1>انواع دوربین خودرو</h1>
-
-  <section class="cards">
-
-    <article class="card">
-      <img src="camera-reverse.webp"
-           alt="دوربین دنده عقب"
-           onclick="openGallery('reverse')">
-      <h2>دوربین دنده‌عقب</h2>
-      <p>نمایش تصاویر واقعی دوربین دنده‌عقب خودرو</p>
-      <button onclick="openGallery('reverse')">مشاهده تصاویر</button>
-    </article>
-
-    <article class="card">
-      <img src="camera-dashcam.webp"
-           alt="دوربین ثبت وقایع"
-           onclick="openGallery('dashcam')">
-      <h2>دوربین ثبت وقایع</h2>
-      <p>مشاهده نمونه تصاویر دوربین ثبت وقایع</p>
-      <button onclick="openGallery('dashcam')">مشاهده تصاویر</button>
-    </article>
-
-    <article class="card">
-      <img src="camera-360.webp"
-           alt="دوربین ۳۶۰ درجه"
-           onclick="openGallery('360')">
-      <h2>دوربین ۳۶۰ درجه</h2>
-      <p>دوربین ۳۶۰ درجه خودرو</p>
-      <button onclick="openGallery('360')">مشاهده توضیحات</button>
-    </article>
-
-  </section>
-</main>
-
-<div class="modal" id="galleryModal" onclick="closeOutside(event)">
-  <span class="close" onclick="closeGallery()">&times;</span>
-  <div class="modal-content" id="modalContent"></div>
-</div>
-
-<footer>
-  مانیتور آپشن | نصب و خدمات تجهیزات خودرو
-</footer>
-<main class="container">
 
 <h1>انواع دوربین خودرو</h1>
 
-<h2>دوربین دنده‌عقب</h2>
+<p class="description">
+دوربین خودرو یکی از تجهیزات کاربردی برای افزایش دید راننده و آگاهی از محیط اطراف خودرو است. دوربین دنده‌عقب، دوربین ثبت وقایع و دوربین ۳۶۰ درجه از انواع دوربین‌های قابل نصب روی خودرو هستند. انتخاب دوربین مناسب به نوع خودرو و نیاز راننده بستگی دارد.
+</p>
+
+<h2 class="section-title">دوربین دنده‌عقب</h2>
+
+<p class="description">
+دوربین دنده‌عقب هنگام حرکت خودرو به سمت عقب، تصویر پشت خودرو را روی نمایشگر مانیتور نشان می‌دهد. این دوربین به راننده کمک می‌کند هنگام پارک و حرکت در فضاهای محدود دید بهتری داشته باشد.
+</p>
+
 <section class="cards">
 
   <article class="card">
-    <img src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Dorbin_2_kare.jpg" alt="دوربین دنده‌عقب">
+    <img
+      src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Dorbin_2_kare.jpg"
+      alt="دوربین دنده عقب خودرو"
+      loading="lazy">
     <h2>دوربین دنده‌عقب</h2>
+    <p>نمایش تصویر پشت خودرو هنگام حرکت با دنده عقب</p>
   </article>
 
   <article class="card">
-    <img src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Dorbin_90_daraje.jpg" alt="دوربین ۹۰ درجه">
+    <img
+      src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Dorbin_90_daraje.jpg"
+      alt="دوربین ۹۰ درجه خودرو"
+      loading="lazy">
     <h2>دوربین ۹۰ درجه</h2>
+    <p>نمایش زاویه دید مناسب برای بررسی محیط اطراف خودرو</p>
   </article>
 
 </section>
 
-<h2>دوربین ثبت وقایع</h2>
+<h2 class="section-title">دوربین ثبت وقایع خودرو</h2>
+
+<p class="description">
+دوربین ثبت وقایع برای ضبط تصاویر مسیر و اتفاقات اطراف خودرو استفاده می‌شود. این دوربین می‌تواند در زمان رانندگی تصاویر را ثبت کند و بسته به مدل دستگاه، امکاناتی مانند ضبط جلو یا عقب خودرو داشته باشد.
+</p>
+
 <section class="cards">
 
   <article class="card">
-    <img src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Sabt_vaghaye_70_mai.jpg" alt="دوربین ثبت وقایع">
+    <img
+      src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Sabt_vaghaye_70_mai.jpg"
+      alt="دوربین ثبت وقایع خودرو"
+      loading="lazy">
     <h2>دوربین ثبت وقایع</h2>
+    <p>ثبت تصاویر مسیر رانندگی</p>
   </article>
 
   <article class="card">
-    <img src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Sabt_vaghaye%202.jpg" alt="دوربین ثبت وقایع">
-    <h2>دوربین ثبت وقایع</h2>
+    <img
+      src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Sabt_vaghaye%202.jpg"
+      alt="نمونه دوربین ضبط وقایع خودرو"
+      loading="lazy">
+    <h2>دوربین ضبط وقایع</h2>
+    <p>ثبت تصاویر ویدئویی از محیط خودرو</p>
   </article>
 
 </section>
 
-<h2>دوربین ۳۶۰ درجه</h2>
-<p class="notice">تصاویر این بخش هنوز اضافه نشده است.</p>
+<h2 class="section-title">دوربین ۳۶۰ درجه خودرو</h2>
+
+<p class="description">
+سیستم دوربین ۳۶۰ درجه با استفاده از چند دوربین در اطراف خودرو، نمایی از محیط اطراف خودرو را روی مانیتور نمایش می‌دهد. این سیستم برای کمک به راننده هنگام پارک و حرکت در فضاهای محدود کاربرد دارد. نوع نمایش و امکانات آن به مدل سیستم و خودرو بستگی دارد.
+</p>
+
+<p class="notice">
+تصاویر نمونه دوربین ۳۶۰ درجه هنوز به این بخش اضافه نشده است.
+</p>
+
+<h2 class="section-title">نصب و خدمات دوربین خودرو</h2>
+
+<p class="description">
+مانیتور آپشن در زمینه نصب مانیتور خودرو، دوربین دنده‌عقب، دوربین ثبت وقایع و سیستم دوربین ۳۶۰ درجه خدمات ارائه می‌دهد. برای هماهنگی نصب یا دریافت راهنمایی درباره انتخاب دوربین مناسب خودرو تماس بگیرید.
+</p>
 
 </main>
+
+<footer>
+  مانیتور آپشن | نصب و خدمات تجهیزات خودرو
+  <br>
+  مسئول فروش: مهدی باشتین
+  <br>
+  <a href="tel:09398789167">09398789167</a>
+</footer>
+
+<div class="floating-contact">
+  <div>مهدی باشتین</div>
+  <a href="tel:09398789167">09398789167</a>
+</div>
+
 </body>
 </html>
