@@ -179,16 +179,25 @@ footer{
 </footer>
 
 <script>
+const STORAGE_URL =
+"https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/";
+
+function storageImage(path) {
+  return STORAGE_URL + path.split("/")
+    .map(part => encodeURIComponent(part))
+    .join("/");
+}
+
 const galleries = {
   reverse: {
     title: "تصاویر دوربین دنده‌عقب",
     images: [
       {
-        src: "assets/cameras/Dorbin_2_kare.jpg",
+        src: "Camera/Dorbin_2_kare.jpg",
         alt: "دوربین دنده‌عقب"
       },
       {
-        src: "assets/cameras/Dorbin_90_daraje.jpg",
+        src: "Camera/Dorbin_90_daraje.jpg",
         alt: "دوربین ۹۰ درجه"
       }
     ]
@@ -198,11 +207,11 @@ const galleries = {
     title: "تصاویر دوربین ثبت وقایع",
     images: [
       {
-        src: "assets/dashcam/Sabt_vaghaye_70_mai.jpg",
+        src: "Camera/Sabt_vaghaye_70_mai.jpg",
         alt: "دوربین ثبت وقایع"
       },
       {
-        src: "assets/dashcam/Sabt_vaghaye%202.jpg",
+        src: "Camera/Sabt_vaghaye 2.jpg",
         alt: "دوربین ثبت وقایع"
       }
     ]
