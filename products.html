@@ -581,9 +581,19 @@ function renderProducts(){
 const searchText =
 searchInput.value.trim().toLowerCase();
 
-visibleProducts = allProducts.filter(product =>
-String(product.name || "").toLowerCase().includes(searchText)
+visibleProducts = allProducts.filter(product => {
+
+const name = String(product.name || "").toLowerCase();
+const brand = String(product.brand || "").toLowerCase();
+const model = String(product.model || "").toLowerCase();
+
+return (
+name.includes(searchText) ||
+brand.includes(searchText) ||
+model.includes(searchText)
 );
+
+});
 
 grid.innerHTML = "";
 
