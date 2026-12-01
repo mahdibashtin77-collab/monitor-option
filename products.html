@@ -174,6 +174,183 @@ padding:9px;
 min-width:0;
 }
 
+
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>مشاهده محصولات مانیتور خودرو و آپشن | مانیتور آپشن</title>
+<meta name="description" content="مشاهده محصولات مانیتور آپشن همراه با تصاویر، قیمت و مشخصات. برای اطلاع از جزئیات محصولات و استعلام قیمت تماس بگیرید.">
+<meta name="robots" content="index,follow">
+<meta name="author" content="مانیتور آپشن">
+<meta name="theme-color" content="#090909">
+
+<link rel="canonical" href="https://monitoroption.ir/products.html">
+<link rel="icon" type="image/webp" href="/favicon.webp">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="محصولات مانیتور آپشن">
+<meta property="og:description" content="مشاهده تصاویر، قیمت و مشخصات محصولات مانیتور آپشن">
+<meta property="og:url" content="https://monitoroption.ir/products.html">
+<meta property="og:site_name" content="مانیتور آپشن">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+--gold:#d9b45b;
+--gold2:#f3d88d;
+--bg:#090909;
+--panel:#181818;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+background:var(--bg);
+color:#fff;
+font-family:Tahoma,Arial,sans-serif;
+line-height:1.9;
+}
+
+.wrap{
+width:94%;
+max-width:1150px;
+margin:auto;
+}
+
+header{
+background:linear-gradient(135deg,#29200e,#090909);
+border-bottom:1px solid #665022;
+}
+
+.top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+padding:15px 0;
+}
+
+.brand{
+color:var(--gold2);
+font-weight:bold;
+direction:ltr;
+text-decoration:none;
+}
+
+nav{
+display:flex;
+flex-wrap:wrap;
+gap:12px;
+}
+
+nav a{
+color:#eee;
+font-size:15px;
+text-decoration:none;
+}
+nav a:hover{
+color:var(--gold2);
+}
+
+.search-box{
+position:relative;
+width:100%;
+max-width:750px;
+margin:25px auto 30px;
+padding:7px;
+background:linear-gradient(135deg,#302512,#111);
+border:1px solid #80652d;
+border-radius:16px;
+box-shadow:0 6px 22px #0008;
+transition:.25s;
+}
+
+.search-box:focus-within{
+border-color:var(--gold2);
+box-shadow:0 0 0 3px #d9b45b22,0 8px 25px #0009;
+}
+
+.search-box input{
+display:block;
+width:100%;
+height:56px;
+padding:12px 52px 12px 16px;
+border:0;
+outline:none;
+border-radius:11px;
+background:#090909;
+color:#fff;
+font-family:Tahoma,Arial,sans-serif;
+font-size:15px;
+}
+
+.search-box input::placeholder{
+color:#aaa;
+font-size:15px;
+}
+
+.search-box::before{
+content:"⌕";
+position:absolute;
+right:23px;
+top:50%;
+transform:translateY(-50%);
+color:var(--gold2);
+font-size:29px;
+pointer-events:none;
+}
+
+@media(max-width:520px){
+.search-box{
+margin:18px auto 24px;
+}
+.search-box input{
+height:52px;
+font-size:14px;
+}
+}
+
+.hero{
+text-align:center;
+padding:25px 10px;
+}
+
+.hero h1{
+color:var(--gold2);
+font-size:29px;
+line-height:1.8;
+}
+
+.hero p{
+color:#bbb;
+font-size:17px;
+line-height:2;
+}
+
+main{
+padding:25px 0 45px;
+}
+
+.products-grid{
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:12px;
+}
+
+.card{
+background:var(--panel);
+border:1px solid #40351f;
+border-radius:10px;
+padding:9px;
+min-width:0;
+}
+
 .product-image{
 width:100%;
 height:145px;
@@ -183,6 +360,644 @@ border-radius:7px;
 display:block;
 }
 
+.no-image{
+height:145px;
+display:grid;
+place-items:center;
+background:#101010;
+color:#aaa;
+font-size:12px;
+border-radius:7px;
+}
+
+.card h2{
+font-size:14px;
+color:var(--gold2);
+margin:9px 0 3px;
+}
+
+.price{
+color:var(--gold2);
+font-size:13px;
+font-weight:bold;
+margin:5px 0 10px;
+}
+
+.details-btn{
+width:100%;
+padding:8px 4px;
+background:var(--gold);
+color:#17120a;
+border:0;
+border-radius:6px;
+font-family:inherit;
+font-size:12px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.status{
+text-align:center;
+padding:25px;
+color:var(--gold2);
+background:var(--panel);
+border-radius:10px;
+}
+
+/* پنجره توضیحات */
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+z-index:9999;
+background:rgba(0,0,0,.82);
+padding:15px;
+align-items:center;
+justify-content:center;
+}
+
+.modal.open{
+display:flex;
+}
+
+.modal-box{
+position:relative;
+width:100%;
+max-width:520px;
+max-height:85vh;
+overflow-y:auto;
+background:#181818;
+border:1px solid var(--gold);
+border-radius:13px;
+padding:22px 18px;
+box-shadow:0 10px 40px rgba(0,0,0,.7);
+}
+
+.modal-close{
+position:absolute;
+top:8px;
+left:10px;
+width:35px;
+height:35px;
+border:1px solid #665022;
+border-radius:50%;
+background:#302512;
+color:var(--gold2);
+font-size:23px;
+cursor:pointer;
+line-height:1;
+}
+
+.modal-title{
+color:var(--gold2);
+font-size:18px;
+margin:5px 40px 18px 0;
+padding-bottom:10px;
+border-bottom:1px solid #55431f;
+}
+
+.modal-description{
+color:#eee;
+font-size:14px;
+line-height:2.2;
+white-space:pre-line;
+overflow-wrap:anywhere;
+}
+
+.modal-meta{
+color:var(--gold2);
+font-size:13px;
+margin-top:12px;
+}
+
+/* دکمه شناور تماس */
+
+.floating-call{
+position:fixed;
+left:18px;
+bottom:20px;
+z-index:9000;
+display:flex;
+align-items:center;
+justify-content:center;
+gap:8px;
+padding:11px 17px;
+background:linear-gradient(135deg,#f3d88d,#d9b45b);
+color:#17120a;
+border:1px solid #f3d88d;
+border-radius:50px;
+font-family:Tahoma,Arial,sans-serif;
+font-size:13px;
+font-weight:bold;
+text-decoration:none;
+box-shadow:0 4px 18px rgba(0,0,0,.5);
+}
+
+.floating-call:hover{
+background:#fff0bd;
+}
+
+.floating-call svg{
+width:19px;
+height:19px;
+}
+
+footer{
+text-align:center;
+padding:22px 10px;
+border-top:1px solid #40351f;
+color:#aaa;
+font-size:15px;
+line-height:2.2;
+}
+
+footer a{
+color:var(--gold2);
+text-decoration:none;
+}
+
+@media(max-width:850px){
+.products-grid{
+grid-template-columns:repeat(3,minmax(0,1fr));
+}
+}
+
+@media(max-width:520px){
+.products-grid{
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:9px;
+}
+
+.product-image,.no-image{
+height:125px;
+}
+
+.card{
+padding:7px;
+}
+
+.card h2{
+font-size:12px;
+}
+
+.price{
+font-size:12px;
+}
+
+.modal-box{
+padding:20px 14px;
+}
+
+.modal-title{
+font-size:16px;
+}
+
+.modal-description{
+font-size:13px;
+}
+
+.floating-call{
+left:12px;
+bottom:14px;
+padding:10px 14px;
+}
+}
+/* بزرگ‌کردن نوشته‌های محصولات */
+
+#productsGrid .card h2{
+  font-size:22px !important;
+  line-height:2 !important;
+  font-weight:bold !important;
+}
+
+#productsGrid .card .price{
+  font-size:19px !important;
+  line-height:2 !important;
+  font-weight:bold !important;
+}
+
+#productsGrid .card .details-btn{
+  font-size:17px !important;
+  padding:13px 8px !important;
+}
+
+@media(max-width:520px){
+  #productsGrid .card h2{
+    font-size:18px !important;
+  }
+
+  #productsGrid .card .price{
+    font-size:17px !important;
+  }
+
+  #productsGrid .card .details-btn{
+    font-size:16px !important;
+  }
+}
+
+</style>  
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "محصولات مانیتور آپشن",
+  "description": "مشاهده محصولات مانیتور آپشن همراه با تصاویر و قیمت.",
+  "url": "https://monitoroption.ir/products.html",
+  "inLanguage": "fa-IR",
+  "publisher": {
+    "@type": "Organization",
+    "name": "مانیتور آپشن",
+    "url": "https://monitoroption.ir/"
+  }
+}
+</script>
+
+</head>
+
+<body>
+
+<header>
+<div class="wrap top">
+
+<a class="brand" href="index.html">MONITOR OPTION</a>
+
+<nav aria-label="منوی اصلی">
+<a href="index.html">خانه</a>
+<a href="products.html">مشاهده محصولات</a>
+<a href="car-monitors.html">مانیتور خودرو</a>
+<a href="repair-monitor.html">تعمیر مانیتور</a>
+<a href="portfolio.html">نمونه‌کارها</a>
+<a href="contact.html">تماس</a>
+</nav>
+
+</div>
+
+<div class="hero wrap">
+<h1>محصولات مانیتور آپشن</h1>
+<p>مشاهده محصولات، تصاویر، قیمت و مشخصات</p>
+</div>
+
+</header>
+
+<main class="wrap">
+
+<div class="search-box">
+<input
+type="search"
+id="searchInput"
+placeholder="جستجو بر اساس نام محصول، برند یا مدل خودرو..."
+aria-label="جستجوی محصولات"
+>
+</div>
+
+<div id="productsStatus" class="status">
+در حال دریافت محصولات...
+</div>
+
+<section
+id="productsGrid"
+class="products-grid"
+aria-label="فهرست محصولات"
+></section>
+
+</main>
+
+<!-- پنجره توضیحات محصول -->
+
+<div
+id="productModal"
+class="modal"
+role="dialog"
+aria-modal="true"
+aria-labelledby="modalTitle"
+>
+
+<div class="modal-box">
+
+<button
+class="modal-close"
+id="closeModal"
+type="button"
+aria-label="بستن توضیحات"
+>×</button>
+
+<h2 class="modal-title" id="modalTitle">
+توضیحات محصول
+</h2>
+
+<div
+id="modalDescription"
+class="modal-description"
+></div>
+
+<div
+id="modalMeta"
+class="modal-meta"
+></div>
+
+</div>
+</div>
+
+<!-- دکمه شناور تماس -->
+
+<a
+class="floating-call"
+href="tel:09398789167"
+aria-label="تماس مستقیم با مانیتور آپشن"
+>
+<svg viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round"
+aria-hidden="true">
+<path d="M22 16.92v3a2 2 0 0 1-2.18 2
+A19.79 19.79 0 0 1 11.19 18
+a19.5 19.5 0 0 1-6-6
+A19.79 19.79 0 0 1 2.09 3.18
+A2 2 0 0 1 4.08 1h3
+a2 2 0 0 1 2 1.72
+c.12.96.36 1.9.72 2.8
+a2 2 0 0 1-.45 2.11L8.08 8.91
+a16 16 0 0 0 6 6l1.27-1.27
+a2 2 0 0 1 2.11-.45
+c.9.36 1.84.6 2.8.72
+A2 2 0 0 1 22 16.92z"/>
+</svg>
+تماس با ما
+</a>
+
+<footer>
+مانیتور آپشن | MONITOR OPTION
+<br>
+مسئول فروش: مهدی باشتین
+<br>
+<a href="tel:09398789167">تماس: 09398789167</a>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+"https://gjyfiznrvxizpoedfceu.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_HiXEKqyBxqCgTqH-1Z_q9Q_SeiP41f9";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+const grid = document.getElementById("productsGrid");
+const statusBox = document.getElementById("productsStatus");
+const searchInput = document.getElementById("searchInput");
+
+const modal = document.getElementById("productModal");
+const modalTitle = document.getElementById("modalTitle");
+const modalDescription = document.getElementById("modalDescription");
+const modalMeta = document.getElementById("modalMeta");
+const closeModalButton = document.getElementById("closeModal");
+
+let allProducts = [];
+let visibleProducts = [];
+
+function escapeHTML(value){
+return String(value ?? "").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+function safeImage(url){
+
+const value = String(url || "").trim();
+
+try{
+const parsed = new URL(value);
+
+if(parsed.protocol === "https:" || parsed.protocol === "http:"){
+return escapeHTML(value);
+}
+
+}catch(error){}
+
+return "";
+}
+
+function formatPrice(price){
+
+if(price === null || price === undefined || price === ""){
+return "تماس برای استعلام قیمت";
+}
+
+const number = Number(price);
+
+if(!Number.isFinite(number)){
+return "تماس برای استعلام قیمت";
+}
+
+
+return number.toLocaleString("en-US") + " تومان";
+}
+  
+function renderProducts(){
+
+const searchText =
+searchInput.value.trim().toLowerCase();
+
+visibleProducts = allProducts.filter(product => {
+
+const name = String(product.name || "").toLowerCase();
+const brand = String(product.brand || "").toLowerCase();
+const model = String(product.model || "").toLowerCase();
+
+return (
+name.includes(searchText) ||
+brand.includes(searchText) ||
+model.includes(searchText)
+);
+
+});
+
+grid.innerHTML = "";
+
+if(visibleProducts.length === 0){
+
+statusBox.style.display = "block";
+statusBox.textContent = "محصولی یافت نشد.";
+
+return;
+}
+
+statusBox.style.display = "none";
+
+const html = visibleProducts.map((product,index)=>{
+
+const image = safeImage(product.image_url);
+
+const imageHTML = image
+? `<img class="product-image"
+src="${image}"
+alt="${escapeHTML(product.name)}"
+loading="lazy"
+decoding="async">`
+: `<div class="no-image">بدون تصویر</div>`;
+
+return `
+<article class="card">
+
+${imageHTML}
+
+<h2>${escapeHTML(product.name)}</h2>
+
+<div class="price">
+${formatPrice(product.price)}
+</div>
+
+<button
+class="details-btn"
+type="button"
+data-index="${index}"
+>
+مشاهده توضیحات
+</button>
+
+</article>
+`;
+
+}).join("");
+
+grid.innerHTML = html;
+
+}
+
+function openDetails(index){
+
+const product = visibleProducts[index];
+
+if(!product) return;
+
+modalTitle.textContent =
+"توضیحات " + (product.name || "محصول");
+
+modalDescription.textContent =
+product.description || "توضیحاتی ثبت نشده است.";
+
+const meta = [];
+
+if(product.brand){
+meta.push("برند: " + product.brand);
+}
+
+if(product.model){
+meta.push("مدل: " + product.model);
+}
+
+modalMeta.textContent = meta.join(" | ");
+
+modal.classList.add("open");
+document.body.style.overflow = "hidden";
+
+closeModalButton.focus();
+
+}
+
+function closeModal(){
+
+modal.classList.remove("open");
+document.body.style.overflow = "";
+
+}
+
+grid.addEventListener("click",function(event){
+
+const button = event.target.closest(".details-btn");
+
+if(!button) return;
+
+openDetails(Number(button.dataset.index));
+
+});
+
+closeModalButton.addEventListener("click",closeModal);
+
+modal.addEventListener("click",function(event){
+
+if(event.target === modal){
+closeModal();
+}
+
+});
+
+document.addEventListener("keydown",function(event){
+
+if(event.key === "Escape" && modal.classList.contains("open")){
+closeModal();
+}
+
+});
+
+searchInput.addEventListener("input",renderProducts);
+
+async function loadProducts(){
+
+statusBox.style.display = "block";
+statusBox.textContent = "در حال دریافت محصولات...";
+
+grid.innerHTML = "";
+
+try{
+
+const {data:products,error} = await db
+.from("products")
+.select("id,name,brand,model,description,price,image_url,created_at")
+.eq("is_active",true)
+.order("created_at",{ascending:false});
+
+if(error) throw error;
+
+allProducts = products || [];
+
+if(allProducts.length === 0){
+
+statusBox.textContent =
+"هنوز محصولی برای نمایش ثبت نشده است.";
+
+return;
+}
+
+renderProducts();
+
+}catch(error){
+
+console.error(error);
+
+statusBox.textContent =
+"دریافت محصولات با خطا مواجه شد. لطفاً دوباره تلاش کنید.";
+
+const retry = document.createElement("button");
+
+retry.textContent = "تلاش دوباره";
+retry.className = "details-btn";
+retry.style.maxWidth = "150px";
+retry.onclick = loadProducts;
+
+statusBox.appendChild(document.createElement("br"));
+statusBox.appendChild(retry);
+
+}
+
+}
+
+loadProducts();
+
+</script>
+
+</body>
+</html>
 .no-image{
 height:145px;
 display:grid;
