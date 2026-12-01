@@ -301,7 +301,7 @@ box-shadow:0 4px 15px #0008;
       decoding="async">
   </a>
 
-<div class="monitor-cover">
+<div class="monitor-cover" onclick="this.classList.toggle('show-links')">
 
   <img
     src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Covers/cover-monitor.webp"
@@ -309,9 +309,12 @@ box-shadow:0 4px 15px #0008;
     loading="eager"
     decoding="async">
 
-  <button class="show-cover-links" onclick="this.parentElement.classList.toggle('show-links')">
-نمایش گزینه‌ها
-</button>
+  <div class="monitor-cover-links">
+    <a href="car-monitors.html">انواع مانیتور و توضیحات</a>
+    <a href="portfolio.html">مشاهده نمونه‌کارهای نصب</a>
+  </div>
+
+</div>
 
 <div class="monitor-cover-links">
   <a href="car-monitors.html">مشاهده مانیتورها و توضیحات</a>
