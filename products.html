@@ -906,7 +906,24 @@ modalTitle.textContent =
 
 modalDescription.textContent =
 product.description || "توضیحاتی ثبت نشده است.";
+const productImages = product.images || [];
 
+modalGallery.innerHTML = productImages.map(item => {
+
+  const imageUrl = safeImage(item.image_url);
+
+  if(!imageUrl) return "";
+
+  return `
+    <img
+      src="${imageUrl}"
+      alt="${escapeHTML(product.name)}"
+      data-image="${imageUrl}"
+      loading="lazy"
+    >
+  `;
+
+}).join("");
 const meta = [];
 
 if(product.brand){
