@@ -208,7 +208,24 @@ gap:12px;
 }
 
 
+/* تصاویر داخل توضیحات محصول */
 
+.modal-gallery{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:10px;
+margin:15px 0;
+}
+
+.modal-gallery img{
+width:100%;
+height:100px;
+object-fit:contain;
+background:#090909;
+border:1px solid #55431f;
+border-radius:8px;
+cursor:pointer;
+}
 /* پنجره توضیحات */
 
 .modal{
