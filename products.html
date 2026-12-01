@@ -896,11 +896,13 @@ if(productList.length > 0){
     .select("product_id,image_url")
     .in("product_id",productIds);
 
-  if(imagesError) throw imagesError;
+  if(imagesError){
+    console.error("خطا در دریافت عکس‌های اضافه:",imagesError);
+  }
 
   allProducts = productList.map(product => ({
     ...product,
-    images: (extraImages || []).filter(
+    images: imagesError ? [] : (extraImages || []).filter(
       image => String(image.product_id) === String(product.id)
     )
   }));
@@ -910,7 +912,6 @@ if(productList.length > 0){
   allProducts = [];
 
 }
-
 if(allProducts.length === 0){
 
 statusBox.textContent =
