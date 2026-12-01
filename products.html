@@ -862,6 +862,7 @@ const imageHTML = image
 ? `<img class="product-image"
 src="${image}"
 alt="${escapeHTML(product.name)}"
+data-image="${image}"
 loading="lazy"
 decoding="async">`
 : `<div class="no-image">بدون تصویر</div>`;
