@@ -670,24 +670,44 @@ modalTitle.textContent =
 
 modalDescription.textContent =
 product.description || "توضیحاتی ثبت نشده است.";
-const productImages = product.images || [];
 
-modalGallery.innerHTML = productImages.map(item => {
+// عکس اصلی محصول
+const images = [];
 
-  const imageUrl = safeImage(item.image_url);
+if(product.image_url){
+images.push(product.image_url);
+}
 
-  if(!imageUrl) return "";
+// عکس‌های اضافه محصول
+if(Array.isArray(product.images)){
+product.images.forEach(item=>{
+if(item.image_url){
+images.push(item.image_url);
+}
+});
+}
 
-  return `
-    <img
-      src="${imageUrl}"
-      alt="${escapeHTML(product.name)}"
-      data-image="${imageUrl}"
-      loading="lazy"
-    >
-  `;
+// حذف آدرس‌های تکراری
+const uniqueImages = [...new Set(images)];
+
+modalGallery.innerHTML = uniqueImages.map(url=>{
+
+const imageUrl = safeImage(url);
+
+if(!imageUrl) return "";
+
+return `
+<img
+src="${imageUrl}"
+alt="${escapeHTML(product.name)}"
+data-image="${imageUrl}"
+loading="lazy"
+decoding="async"
+>
+`;
 
 }).join("");
+
 const meta = [];
 
 if(product.brand){
@@ -706,7 +726,6 @@ document.body.style.overflow = "hidden";
 closeModalButton.focus();
 
 }
-
 function closeModal(){
 
 modal.classList.remove("open");
