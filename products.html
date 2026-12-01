@@ -658,7 +658,6 @@ data-index="${index}"
 grid.innerHTML = html;
 
 }
-
 function openDetails(index){
 
 const product = visibleProducts[index];
@@ -671,14 +670,12 @@ modalTitle.textContent =
 modalDescription.textContent =
 product.description || "توضیحاتی ثبت نشده است.";
 
-// عکس اصلی محصول
 const images = [];
 
 if(product.image_url){
 images.push(product.image_url);
 }
 
-// عکس‌های اضافه محصول
 if(Array.isArray(product.images)){
 product.images.forEach(item=>{
 if(item.image_url){
@@ -687,7 +684,6 @@ images.push(item.image_url);
 });
 }
 
-// حذف آدرس‌های تکراری
 const uniqueImages = [...new Set(images)];
 
 modalGallery.innerHTML = uniqueImages.map(url=>{
@@ -726,8 +722,6 @@ document.body.style.overflow = "hidden";
 closeModalButton.focus();
 
 }
-function closeModal(){
-
 modal.classList.remove("open");
 document.body.style.overflow = "";
 
