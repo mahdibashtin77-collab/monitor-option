@@ -1042,7 +1042,31 @@ const {data:products,error} = await db
 
 if(error) throw error;
 
-allProducts = products || [];
+const productList = products || [];
+
+if(productList.length > 0){
+
+  const productIds = productList.map(product => product.id);
+
+  const {data:extraImages,error:imagesError} = await db
+    .from("product_images")
+    .select("product_id,image_url")
+    .in("product_id",productIds);
+
+  if(imagesError) throw imagesError;
+
+  allProducts = productList.map(product => ({
+    ...product,
+    images: (extraImages || []).filter(
+      image => String(image.product_id) === String(product.id)
+    )
+  }));
+
+}else{
+
+  allProducts = [];
+
+}
 
 if(allProducts.length === 0){
 
