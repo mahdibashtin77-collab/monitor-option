@@ -30,7 +30,24 @@
 }
 
 *{box-sizing:border-box}
-
+.search-box{
+  width:100%;
+  max-width:500px;
+  margin:20px auto;
+  display:block;
+  padding:14px 16px;
+  border:1px solid #d9b45b;
+  border-radius:12px;
+  background:#151515;
+  color:#fff;
+  font-size:15px;
+  outline:none;
+  direction:rtl;
+}
+.search-box:focus{
+  border-color:#f3d88d;
+  box-shadow:0 0 8px #d9b45b55;
+}
 body{
 margin:0;
 background:var(--bg);
