@@ -20,7 +20,7 @@
 <meta property="og:site_name" content="مانیتور آپشن">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
+
 <style>
 
 /* نمایش عکس بزرگ */
@@ -763,11 +763,13 @@ document.body.style.overflow = "hidden";
 closeModalButton.focus();
 
 }
+
+function closeModal(){
+
 modal.classList.remove("open");
 document.body.style.overflow = "";
 
 }
-
 grid.addEventListener("click",function(event){
 
   const image = event.target.closest("[data-image]");
