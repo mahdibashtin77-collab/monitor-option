@@ -20,7 +20,43 @@
 <meta property="og:site_name" content="مانیتور آپشن">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+.image-viewer{
+display:none;
+position:fixed;
+inset:0;
+z-index:10000;
+background:rgba(0,0,0,.96);
+align-items:center;
+justify-content:center;
+padding:20px;
+}
 
+.image-viewer.open{
+display:flex;
+}
+
+.image-viewer img{
+max-width:90vw;
+max-height:80vh;
+width:auto;
+height:auto;
+object-fit:contain;
+border-radius:10px;
+}
+
+#closeImageViewer{
+position:absolute;
+top:15px;
+left:15px;
+width:42px;
+height:42px;
+border:1px solid #d9b45b;
+border-radius:50%;
+background:#302512;
+color:#f3d88d;
+font-size:28px;
+cursor:pointer;
+}
 <style>
 :root{
 --gold:#d9b45b;
