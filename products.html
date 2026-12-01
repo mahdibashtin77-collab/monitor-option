@@ -404,6 +404,15 @@ padding:10px 14px;
   padding:13px 8px !important;
 }
 
+/* رنگ طلایی نام و قیمت محصولات */
+
+#productsGrid .card h2,
+#productsGrid .card .price{
+  color:var(--gold2) !important;
+}
+
+/* اندازه نوشته‌ها */
+
 @media(max-width:520px){
   #productsGrid .card h2{
     font-size:18px !important;
@@ -416,36 +425,28 @@ padding:10px 14px;
   #productsGrid .card .details-btn{
     font-size:16px !important;
   }
+}
 
-  /* طلایی شدن نوشته‌های محصولات */
+/* رنگ لینک‌های بالای صفحه */
 
-#productsGrid .card h2,
-#productsGrid .card .price,
-#productsGrid .card .details-btn{
-  color:var(--gold2) !important;
 nav a[href="index.html"],
 nav a[href="car-monitors.html"],
 nav a[href="repair-monitor.html"]{
   color:var(--gold2) !important;
 }
-  /* پس‌زمینه دکمه مشاهده توضیحات */
+
+/* دکمه مشاهده توضیحات */
 
 #productsGrid .card .details-btn{
-  background:linear-gradient(135deg,#302512,#181818) !important;
-  color:var(--gold2) !important;
-  border:1px solid var(--gold) !important;
-  border-radius:8px;
-  cursor:pointer;
-}
-  #productsGrid .card .details-btn{
   appearance:none !important;
   -webkit-appearance:none !important;
   background:#181818 !important;
   background-image:linear-gradient(135deg,#302512,#181818) !important;
-  color:#f3d88d !important;
-  border:1px solid #d9b45b !important;
+  color:var(--gold2) !important;
+  border:1px solid var(--gold) !important;
   border-radius:8px !important;
-  }
+  cursor:pointer;
+}
 </style>  
 
 <script type="application/ld+json">
