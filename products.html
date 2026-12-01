@@ -952,11 +952,56 @@ document.body.style.overflow = "";
 
 grid.addEventListener("click",function(event){
 
-const button = event.target.closest(".details-btn");
+  const image = event.target.closest("[data-image]");
 
-if(!button) return;
+  if(image){
+    showLargeImage(image.dataset.image);
+    return;
+  }
 
-openDetails(Number(button.dataset.index));
+  const button = event.target.closest(".details-btn");
+
+  if(!button) return;
+
+  openDetails(Number(button.dataset.index));
+
+});
+
+modalGallery.addEventListener("click",function(event){
+
+  const image = event.target.closest("[data-image]");
+
+  if(image){
+    showLargeImage(image.dataset.image);
+  }
+
+});
+
+function showLargeImage(url){
+
+  const safeUrl = safeImage(url);
+
+  if(!safeUrl) return;
+
+  largeProductImage.src = safeUrl;
+  imageViewer.classList.add("open");
+
+}
+
+function hideLargeImage(){
+
+  imageViewer.classList.remove("open");
+  largeProductImage.src = "";
+
+}
+
+closeImageViewer.addEventListener("click",hideLargeImage);
+
+imageViewer.addEventListener("click",function(event){
+
+  if(event.target === imageViewer){
+    hideLargeImage();
+  }
 
 });
 
