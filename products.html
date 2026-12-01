@@ -1017,9 +1017,15 @@ closeModal();
 
 document.addEventListener("keydown",function(event){
 
-if(event.key === "Escape" && modal.classList.contains("open")){
-closeModal();
-}
+  if(event.key === "Escape"){
+
+    if(imageViewer.classList.contains("open")){
+      hideLargeImage();
+    }else if(modal.classList.contains("open")){
+      closeModal();
+    }
+
+  }
 
 });
 
