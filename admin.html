@@ -349,38 +349,27 @@ function showPreview(inputId,previewId){
   }
 }
 
+
 /* آپلود در Storage */
 
 async function uploadToBucket(bucket,path,file){
-
-/* آپلود در Storage - نسخه اصلاح‌شده */
-
-async function uploadToBucket(bucket,path,file){
-
-  validateFiles([file]);
 
   if(!file || !file.size){
     throw new Error("فایل انتخاب‌شده معتبر نیست.");
   }
 
-  const allowedTypes = [
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/webp"
-  ];
+  validateFiles([file]);
 
-  if(!allowedTypes.includes(file.type)){
-    throw new Error("فرمت عکس پشتیبانی نمی‌شود.");
-  }
+  const {data:sessionData,error:sessionError} =
+    await db.auth.getSession();
 
-  const {data:sessionData} = await db.auth.getSession();
+  if(sessionError) throw sessionError;
 
   if(!sessionData.session){
-    throw new Error("نشست کاربری منقضی شده است. دوباره وارد پنل شوید.");
+    throw new Error("ابتدا وارد پنل مدیریت شوید.");
   }
 
-  try {
+  try{
 
     const {data,error} = await db.storage
       .from(bucket)
@@ -390,9 +379,7 @@ async function uploadToBucket(bucket,path,file){
         upsert:true
       });
 
-    if(error){
-      throw error;
-    }
+    if(error) throw error;
 
     const {data:publicData} = db.storage
       .from(bucket)
@@ -404,11 +391,17 @@ async function uploadToBucket(bucket,path,file){
 
     return publicData.publicUrl;
 
-  } catch(error) {
+  }catch(error){
 
     console.error("Storage Upload Error:",error);
 
     throw new Error(
+      "خطای آپلود عکس: " + error.message
+    );
+
+  }
+}
+
       "خطای آپلود عکس: " +
       (error.message || String(error))
     );
