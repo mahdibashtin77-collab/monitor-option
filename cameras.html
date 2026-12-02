@@ -13,6 +13,10 @@
 <style>
 *{box-sizing:border-box}
 
+html{
+  scroll-behavior:smooth;
+}
+
 body{
   margin:0;
   font-family:Tahoma,Arial,sans-serif;
@@ -53,6 +57,7 @@ h1{
   margin-top:35px;
   border-bottom:1px solid #8e6d32;
   padding-bottom:8px;
+  scroll-margin-top:15px;
 }
 
 .cards{
@@ -100,6 +105,28 @@ h1{
   border-radius:10px;
 }
 
+.camera-cover-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:20px 0 30px;
+}
+
+.camera-cover-grid a{
+  display:block;
+  overflow:hidden;
+  border:1px solid #b18a3b;
+  border-radius:12px;
+  background:#1b1b1b;
+}
+
+.camera-cover-grid img{
+  display:block;
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+}
+
 footer{
   text-align:center;
   padding:25px;
@@ -141,30 +168,7 @@ footer a{
     display:inline-block;
     margin:3px 5px;
   }
-}
-  .camera-cover-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:12px;
-  margin:20px 0 30px;
-}
 
-.camera-cover-grid a{
-  display:block;
-  overflow:hidden;
-  border:1px solid #b18a3b;
-  border-radius:12px;
-  background:#1b1b1b;
-}
-
-.camera-cover-grid img{
-  display:block;
-  width:100%;
-  aspect-ratio:4/3;
-  object-fit:cover;
-}
-
-@media(max-width:600px){
   .camera-cover-grid{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
@@ -192,9 +196,38 @@ footer a{
 دوربین خودرو یکی از تجهیزات کاربردی برای افزایش دید راننده و آگاهی از محیط اطراف خودرو است. دوربین دنده‌عقب، دوربین ثبت وقایع و دوربین ۳۶۰ درجه از انواع دوربین‌های قابل نصب روی خودرو هستند. انتخاب دوربین مناسب به نوع خودرو و نیاز راننده بستگی دارد.
 </p>
 
-  <h2 class="section-title" id="reverse-camera">
+<!-- کاورهای سه‌گانه دوربین -->
+
+<div class="camera-cover-grid">
+
+  <a href="#reverse-camera" aria-label="مشاهده دوربین دنده عقب">
+    <img
+      src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Covers/camera-reverse.webp"
+      alt="دوربین دنده عقب خودرو"
+      loading="lazy">
+  </a>
+
+  <a href="#dash-camera" aria-label="مشاهده دوربین ثبت وقایع">
+    <img
+      src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Covers/camera-dashcam.webp"
+      alt="دوربین ثبت وقایع خودرو"
+      loading="lazy">
+  </a>
+
+  <a href="#camera-360" aria-label="مشاهده دوربین ۳۶۰ درجه">
+    <img
+      src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Covers/camera-360.webp"
+      alt="دوربین ۳۶۰ درجه خودرو"
+      loading="lazy">
+  </a>
+
+</div>
+
+<!-- دوربین دنده عقب -->
+
+<h2 class="section-title" id="reverse-camera">
 دوربین دنده‌عقب
-  </h2>
+</h2>
 
 <p class="description">
 دوربین دنده‌عقب هنگام حرکت خودرو به سمت عقب، تصویر پشت خودرو را روی نمایشگر مانیتور نشان می‌دهد. این دوربین به راننده کمک می‌کند هنگام پارک و حرکت در فضاهای محدود دید بهتری داشته باشد.
@@ -221,6 +254,8 @@ footer a{
   </article>
 
 </section>
+
+<!-- دوربین ثبت وقایع -->
 
 <h2 class="section-title" id="dash-camera">
 دوربین ثبت وقایع خودرو
@@ -252,17 +287,39 @@ footer a{
 
 </section>
 
-  <h2 class="section-title" id="camera-360">
+<!-- دوربین ۳۶۰ درجه -->
+
+<h2 class="section-title" id="camera-360">
 دوربین ۳۶۰ درجه خودرو
-  </h2>
+</h2>
 
 <p class="description">
 سیستم دوربین ۳۶۰ درجه با استفاده از چند دوربین در اطراف خودرو، نمایی از محیط اطراف خودرو را روی مانیتور نمایش می‌دهد. این سیستم برای کمک به راننده هنگام پارک و حرکت در فضاهای محدود کاربرد دارد. نوع نمایش و امکانات آن به مدل سیستم و خودرو بستگی دارد.
 </p>
 
-<p class="notice">
-تصاویر نمونه دوربین ۳۶۰ درجه هنوز به این بخش اضافه نشده است.
-</p>
+<section class="cards">
+
+  <article class="card">
+    <img
+      src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Dorbin360.jpg"
+      alt="نمونه دوربین ۳۶۰ درجه خودرو"
+      loading="lazy">
+    <h2>دوربین ۳۶۰ درجه</h2>
+    <p>نمایش محیط اطراف خودرو</p>
+  </article>
+
+  <article class="card">
+    <img
+      src="https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/Camera/Dorbin_360.jpg"
+      alt="نمونه دوم دوربین ۳۶۰ درجه خودرو"
+      loading="lazy">
+    <h2>دوربین ۳۶۰ درجه</h2>
+    <p>نمونه تصویر سیستم دوربین ۳۶۰ درجه</p>
+  </article>
+
+</section>
+
+<!-- خدمات نصب -->
 
 <h2 class="section-title">نصب و خدمات دوربین خودرو</h2>
 
@@ -280,9 +337,11 @@ footer a{
   <a href="tel:09398789167">09398789167</a>
 </footer>
 
+<!-- دکمه شناور تماس -->
+
 <div class="floating-contact">
   <div>مهدی باشتین</div>
-  <a href="tel:09398789167">09398789167</a>
+  <a href="tel:09398789167">تماس: 09398789167</a>
 </div>
 
 </body>
