@@ -1075,7 +1075,7 @@ async function loadRepairs(){
 async function uploadRepairImages(repairId,files,type){
   for(let i=0;i<files.length;i++){
 
-    const path = makePath("Admin-Portfolio",files[i]);
+    const path = makePath("Admin-Repair",files[i]);
 
     const url = await uploadToBucket(
       "portfolio",
