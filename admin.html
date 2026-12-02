@@ -354,14 +354,27 @@ function showPreview(inputId,previewId){
 async function uploadToBucket(bucket,path,file){
   validateFiles([file]);
 
-  const {error} = await db.storage
-    .from(bucket)
-    .upload(path,file,{
-      contentType:file.type,
-      upsert:false
-    });
+  let result;
 
-  if(error) throw error;
+  try {
+    result = await db.storage
+      .from(bucket)
+      .upload(path,file,{
+        contentType:file.type,
+        upsert:false
+      });
+  } catch(error) {
+    throw new Error(
+      "خطا در ارتباط با Storage هنگام آپلود: " +
+      (error.message || String(error))
+    );
+  }
+
+  if(result.error) {
+    throw new Error(
+      "خطای Storage: " + result.error.message
+    );
+  }
 
   const {data} = db.storage
     .from(bucket)
