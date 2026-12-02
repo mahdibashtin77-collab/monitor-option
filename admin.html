@@ -1054,11 +1054,27 @@ async function loadRepairs(){
 
 async function uploadRepairImages(repairId,files,type){
   for(let i=0;i<files.length;i++){
+
+    const path = makePath("Admin-Portfolio",files[i]);
+
     const url = await uploadToBucket(
       "portfolio",
-      makePath("Admin-Repairs",files[i]),
+      path,
       files[i]
     );
+
+    const {error} = await db
+      .from("repair_images")
+      .insert({
+        repair_id:repairId,
+        image_url:url,
+        image_type:type,
+        sort_order:i
+      });
+
+    if(error) throw error;
+  }
+}
 
     const {error} = await db.from("repair_images").insert({
       repair_id:repairId,
