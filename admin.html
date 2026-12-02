@@ -395,10 +395,10 @@ async function uploadToBucket(bucket,path,file){
 
     console.error("Storage Upload Error:",error);
 
-    throw new Error(
-      "خطای آپلود عکس: " + error.message
-    );
-
+throw new Error(
+  "خطای آپلود عکس: " +
+  (error.message || error.name || String(error))
+);
   }
 }
 
