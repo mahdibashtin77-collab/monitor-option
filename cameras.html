@@ -142,6 +142,33 @@ footer a{
     margin:3px 5px;
   }
 }
+  .camera-cover-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin:20px 0 30px;
+}
+
+.camera-cover-grid a{
+  display:block;
+  overflow:hidden;
+  border:1px solid #b18a3b;
+  border-radius:12px;
+  background:#1b1b1b;
+}
+
+.camera-cover-grid img{
+  display:block;
+  width:100%;
+  aspect-ratio:4/3;
+  object-fit:cover;
+}
+
+@media(max-width:600px){
+  .camera-cover-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
 </style>
 </head>
 
