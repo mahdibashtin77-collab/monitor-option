@@ -264,5 +264,118 @@ section{padding:17px}
   box-shadow: 0 4px 15px #0008;
 }
 </style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const repairDB = window.supabase.createClient(
+  "https://gjyfiznrvxizpoedfceu.supabase.co",
+  "sb_publishable_HiXEKqyBxqCgTqH-1Z_q9Q_SeiP41f9"
+);
+
+function repairEscape(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+async function showRepairs(){
+
+  const box = document.getElementById("repairsGrid");
+
+  try{
+
+    const {data:items,error} = await repairDB
+      .from("repair_items")
+      .select("*")
+      .eq("is_active",true)
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+
+    if(!items || items.length === 0){
+      box.innerHTML = '<p class="muted">هنوز نمونه تعمیر منتشر نشده است.</p>';
+      return;
+    }
+
+    const {data:photos,error:photoError} = await repairDB
+      .from("repair_images")
+      .select("*")
+      .order("sort_order",{ascending:true});
+
+    if(photoError) throw photoError;
+
+    box.innerHTML = items.map(item=>{
+
+      const images = photos.filter(
+        photo => String(photo.repair_id) === String(item.id)
+      );
+
+      const renderImages = type => images
+        .filter(photo=>photo.image_type===type)
+        .map(photo=>{
+          const url = String(photo.image_url || "");
+          if(!/^https?:\/\//i.test(url)) return "";
+
+          return `
+            <img
+              src="${repairEscape(url)}"
+              alt="${repairEscape(item.title)}"
+              loading="lazy"
+            >
+          `;
+        }).join("");
+
+      return `
+        <article class="card">
+
+          <h3>${repairEscape(item.title)}</h3>
+
+          <p>${repairEscape(item.category)}</p>
+
+          <p>
+            ${repairEscape(item.vehicle_brand)}
+            ${repairEscape(item.car_model)}
+          </p>
+
+          <p>${repairEscape(item.description)}</p>
+
+          ${images.some(x=>x.image_type==="before") ? `
+            <h3>قبل از تعمیر</h3>
+            ${renderImages("before")}
+          ` : ""}
+
+          ${images.some(x=>x.image_type==="after") ? `
+            <h3>بعد از تعمیر</h3>
+            ${renderImages("after")}
+          ` : ""}
+
+          ${images.some(x=>x.image_type==="normal") ? `
+            <h3>تصاویر تکمیلی</h3>
+            ${renderImages("normal")}
+          ` : ""}
+
+        </article>
+      `;
+
+    }).join("");
+
+  }catch(error){
+
+    console.error("Repair loading error:",error);
+
+    box.innerHTML =
+      '<p class="muted">دریافت نمونه‌کارها با خطا مواجه شد. لطفاً بعداً دوباره تلاش کنید.</p>';
+
+  }
+}
+
+showRepairs();
+</script>
+  
 </body>
   </html>
