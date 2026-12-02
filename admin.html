@@ -352,35 +352,68 @@ function showPreview(inputId,previewId){
 /* آپلود در Storage */
 
 async function uploadToBucket(bucket,path,file){
+
+/* آپلود در Storage - نسخه اصلاح‌شده */
+
+async function uploadToBucket(bucket,path,file){
+
   validateFiles([file]);
 
-  let result;
+  if(!file || !file.size){
+    throw new Error("فایل انتخاب‌شده معتبر نیست.");
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/jpg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if(!allowedTypes.includes(file.type)){
+    throw new Error("فرمت عکس پشتیبانی نمی‌شود.");
+  }
+
+  const {data:sessionData} = await db.auth.getSession();
+
+  if(!sessionData.session){
+    throw new Error("نشست کاربری منقضی شده است. دوباره وارد پنل شوید.");
+  }
 
   try {
-    result = await db.storage
+
+    const {data,error} = await db.storage
       .from(bucket)
       .upload(path,file,{
+        cacheControl:"3600",
         contentType:file.type,
-        upsert:false
+        upsert:true
       });
+
+    if(error){
+      throw error;
+    }
+
+    const {data:publicData} = db.storage
+      .from(bucket)
+      .getPublicUrl(path);
+
+    if(!publicData.publicUrl){
+      throw new Error("آدرس تصویر ساخته نشد.");
+    }
+
+    return publicData.publicUrl;
+
   } catch(error) {
+
+    console.error("Storage Upload Error:",error);
+
     throw new Error(
-      "خطا در ارتباط با Storage هنگام آپلود: " +
+      "خطای آپلود عکس: " +
       (error.message || String(error))
     );
+
   }
-
-  if(result.error) {
-    throw new Error(
-      "خطای Storage: " + result.error.message
-    );
-  }
-
-  const {data} = db.storage
-    .from(bucket)
-    .getPublicUrl(path);
-
-  return data.publicUrl;
 }
 
 /* بررسی حساب مدیر */
