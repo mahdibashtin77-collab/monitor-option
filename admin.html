@@ -887,7 +887,7 @@ async function savePortfolio(){
     for(let i=0;i<files.length;i++){
       const url = await uploadToBucket(
         "portfolio",
-        makePath("Admin-Portfolio",files[i]),
+      makePath("Admin-Portfolio",files[i]),  
         files[i]
       );
 
