@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -6,1347 +5,247 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مدیریت سایت | مانیتور آپشن</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;padding:16px;background:#111;color:#eee;
-  font-family:Tahoma,Arial,sans-serif
-}
-.container{max-width:1050px;margin:auto}
-h1,h2,h3{color:#d9b45b}
-h1{text-align:center}
-.panel{
-  background:#202020;padding:17px;border-radius:12px;
-  margin:16px 0;border:1px solid #393939
-}
-input,textarea,select,button{
-  width:100%;padding:12px;margin:7px 0;
-  border-radius:7px;border:1px solid #555;font:inherit
-}
-input,textarea,select{background:#292929;color:#fff}
-input[type=checkbox]{width:auto}
-button{
-  background:#c49a45;color:#111;font-weight:bold;
-  border:0;cursor:pointer
-}
-button:disabled{opacity:.5;cursor:not-allowed}
-button.secondary{background:#444;color:white}
-button.danger{background:#a33;color:white}
-label{display:block;margin-top:12px}
-small{color:#bbb;line-height:2}
-.hidden{display:none!important}
-.status{color:#d9b45b}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.actions button{flex:1;min-width:105px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.tabs button{background:#393939;color:white}
-.tabs button.active{background:#c49a45;color:#111}
-.item{
-  border:1px solid #555;border-radius:10px;
-  padding:13px;margin:12px 0;background:#191919
-}
-.item img{
-  width:100px;height:90px;object-fit:contain;
-  background:#090909;border-radius:7px;margin:4px
-}
-.images{display:flex;flex-wrap:wrap;gap:6px}
-.preview{
-  display:flex;flex-wrap:wrap;gap:8px;
-  margin:8px 0
-}
-.preview img{
-  width:100px;height:90px;object-fit:contain;
-  background:#090909;border-radius:7px
-}
-.message{color:#d9b45b;min-height:22px}
-.section{display:none}
-.section.active{display:block}
-hr{border:0;border-top:1px solid #444;margin:18px 0}
-@media(max-width:500px){
-  body{padding:9px}
-  .panel{padding:12px}
-  .tabs{grid-template-columns:1fr}
-}
+body{margin:0;padding:16px;background:#111;color:#eee;font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+.container{max-width:1100px;margin:auto}
+h1,h2,h3{color:#d9b45b}h1{text-align:center;font-size:25px}
+.panel{background:#202020;padding:17px;border-radius:12px;margin:16px 0;border:1px solid #393939}
+input,textarea,select,button{width:100%;padding:11px;margin:6px 0;border-radius:7px;border:1px solid #555;font:inherit}
+input,textarea,select{background:#292929;color:#fff}input[type=checkbox]{width:auto;margin-left:7px;transform:scale(1.1)}
+input[type=file]{padding:8px}button{background:#c49a45;color:#111;font-weight:bold;border:0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#444;color:white}button.danger{background:#a33;color:white}
+label{display:block;margin-top:10px}small{color:#bbb;line-height:2}.hidden{display:none!important}.status{color:#d9b45b}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:105px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tabs button{background:#393939;color:white}.tabs button.active{background:#c49a45;color:#111}
+.item{border:1px solid #555;border-radius:10px;padding:13px;margin:12px 0;background:#191919;overflow-wrap:anywhere}
+.item img{width:100px;height:90px;object-fit:contain;background:#090909;border-radius:7px;margin:4px}
+.images,.preview{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.preview img{width:100px;height:90px;object-fit:contain;background:#090909;border-radius:7px}
+.message{color:#d9b45b;min-height:22px}.section{display:none}.section.active{display:block}hr{border:0;border-top:1px solid #444;margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field-note{font-size:12px;color:#aaa}.price-result{color:#f3d88d;font-weight:bold;padding:8px;background:#151515;border-radius:7px}
+.inline-checks{display:flex;gap:14px;flex-wrap:wrap}.inline-checks label{margin:5px 0}.subpanel{background:#191919;border:1px solid #444;border-radius:9px;padding:12px;margin:12px 0}
+@media(max-width:600px){body{padding:9px}.panel{padding:12px}.tabs{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.actions button{min-width:100%}}
 </style>
 </head>
-
 <body>
 <div class="container">
-
 <h1>پنل مدیریت مانیتور آپشن</h1>
 
-<!-- ورود -->
 <div class="panel" id="loginPanel">
   <h3>ورود مدیر</h3>
-  <input id="email" type="email" placeholder="ایمیل مدیر">
-  <input id="password" type="password" placeholder="رمز عبور">
+  <input id="email" type="email" autocomplete="username" placeholder="ایمیل مدیر">
+  <input id="password" type="password" autocomplete="current-password" placeholder="رمز عبور">
   <button id="loginBtn">ورود به پنل</button>
   <button id="forgotBtn" class="secondary">فراموشی رمز عبور</button>
   <p id="loginMessage" class="message"></p>
 </div>
 
-<!-- پنل اصلی -->
 <div id="adminPanel" class="hidden">
-
   <div class="panel">
-    <div class="actions">
-      <button id="logoutBtn" class="secondary">خروج از حساب</button>
-      <button id="refreshBtn" class="secondary">بروزرسانی اطلاعات</button>
-    </div>
+    <div class="actions"><button id="logoutBtn" class="secondary">خروج از حساب</button><button id="refreshBtn" class="secondary">بروزرسانی اطلاعات</button></div>
     <p class="status">مدیریت سایت مانیتور آپشن</p>
   </div>
-
   <div class="tabs">
     <button class="active" data-tab="productsSection">محصولات</button>
     <button data-tab="portfolioSection">نمونه‌کارها</button>
     <button data-tab="repairsSection">تعمیرات</button>
   </div>
 
-  <!-- ================= محصولات ================= -->
+  <!-- محصولات -->
   <section id="productsSection" class="section active">
-
     <div class="panel">
       <h3 id="productFormTitle">افزودن محصول جدید</h3>
       <input id="productId" type="hidden">
-
-      <label>نام محصول</label>
-      <input id="productName" placeholder="مثلاً مانیتور اندروید">
-
-      <label>برند خودرو</label>
-      <input id="productBrand" placeholder="مثلاً پژو">
-
-      <label>مدل خودرو</label>
-      <input id="productModel" placeholder="مثلاً ۲۰۶">
-
-      <label>قیمت (تومان)</label>
-      <input id="productPrice" type="number" min="0" placeholder="قیمت محصول">
-
-      <label>توضیحات</label>
-      <textarea id="productDescription" rows="4"></textarea>
-
-      <div id="productCurrentImage" class="hidden">
-        <p>عکس اصلی فعلی</p>
-        <div class="preview" id="productCurrentPreview"></div>
+      <div class="grid">
+        <div><label>نام محصول</label><input id="productName" placeholder="مثلاً مانیتور اندروید"></div>
+        <div><label>مدل</label><input id="productModel" placeholder="مدل محصول یا خودرو"></div>
+        <div><label>دسته‌بندی</label><select id="productCategory"><option value="">بدون دسته‌بندی</option></select></div>
+        <div><label>برند</label><select id="productBrandSelect"><option value="">بدون انتخاب از فهرست</option></select><input id="productBrandText" placeholder="نام برند (در صورت ثبت‌نشدن در فهرست)"></div>
+        <div><label>قیمت پایه (تومان)</label><input id="productPrice" type="number" min="0" step="1" placeholder="قیمت پایه"></div>
+        <div><label>درصد افزایش قیمت</label><input id="productIncrease" type="number" min="0" step="0.01" value="0"></div>
+        <div><label>درصد تخفیف</label><input id="productDiscount" type="number" min="0" max="100" step="0.01" value="0"></div>
+        <div><label>وضعیت موجودی</label><select id="productStock"><option value="in_stock">موجود</option><option value="out_of_stock">ناموجود</option><option value="preorder">قابل سفارش</option></select></div>
       </div>
+      <div class="price-result" id="calculatedPrice">قیمت نهایی: ثبت نشده</div>
+      <label><input id="priceOnRequest" type="checkbox"> قیمت فقط با تماس اعلام شود</label>
+      <label>توضیحات</label><textarea id="productDescription" rows="4"></textarea>
 
-      <label id="productReplaceLabel" class="hidden">جایگزینی عکس اصلی</label>
-      <input id="productReplaceImage" type="file"
-        accept="image/jpeg,image/png,image/webp" class="hidden">
-
-      <label>عکس‌های بیشتر محصول</label>
-      <input id="productPhotos" type="file"
-        accept="image/jpeg,image/png,image/webp" multiple>
-
-      <small>حداکثر حجم هر عکس ۱۰ مگابایت است.</small>
-
-      <label>
-        <input id="productActive" type="checkbox">
-        انتشار محصول در سایت
-      </label>
-
+      <div class="grid">
+        <div><label>وضعیت انتشار</label><select id="publicationStatus"><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select></div>
+        <div><label>ترتیب نمایش ویژه</label><input id="featuredOrder" type="number" min="0" step="1" value="0"></div>
+      </div>
+      <div class="inline-checks">
+        <label><input id="productActive" type="checkbox" checked> فعال و قابل نمایش</label>
+        <label><input id="productFeatured" type="checkbox"> محصول ویژه</label>
+        <label><input id="productBestseller" type="checkbox"> پرفروش</label>
+      </div>
+      <hr>
+      <h3>اطلاعات سئو</h3>
+      <label>آدرس اختصاصی (Slug)</label><input id="productSlug" placeholder="در صورت خالی بودن، از نام محصول ساخته می‌شود">
+      <label>عنوان سئو</label><input id="seoTitle" maxlength="250">
+      <label>توضیحات سئو</label><textarea id="seoDescription" rows="2" maxlength="500"></textarea>
+      <label>کلمات کلیدی</label><input id="metaKeywords" placeholder="با ویرگول جدا کنید">
+      <hr>
+      <div id="productCurrentImage" class="hidden"><p>تصاویر فعلی محصول</p><div class="preview" id="productCurrentPreview"></div></div>
+      <label id="productReplaceLabel" class="hidden">افزودن/جایگزینی عکس اصلی</label>
+      <input id="productReplaceImage" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+      <label>تصاویر بیشتر محصول</label>
+      <input id="productPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <div id="productPreview" class="preview"></div>
+      <small>حداکثر حجم هر عکس ۱۰ مگابایت است. تصاویر جدید به گالری اضافه می‌شوند.</small>
       <button id="saveProductBtn">ذخیره محصول</button>
       <button id="cancelProductBtn" class="secondary hidden">لغو ویرایش</button>
       <p id="productMessage" class="message"></p>
     </div>
 
     <div class="panel">
-      <h3>فهرست محصولات</h3>
-      <div id="productsList">در حال دریافت...</div>
+      <h3>مدیریت برندها و دسته‌بندی‌ها</h3>
+      <div class="grid">
+        <div class="subpanel">
+          <h3>افزودن برند</h3><input id="newBrandName" placeholder="نام برند"><button id="addBrandBtn">ثبت برند</button>
+          <div id="brandsList"></div>
+        </div>
+        <div class="subpanel">
+          <h3>افزودن دسته‌بندی</h3><input id="newCategoryName" placeholder="نام دسته‌بندی"><button id="addCategoryBtn">ثبت دسته‌بندی</button>
+          <div id="categoriesList"></div>
+        </div>
+      </div>
+      <p id="taxonomyMessage" class="message"></p>
     </div>
+    <div class="panel"><h3>فهرست محصولات</h3><div id="productsList">در حال دریافت...</div></div>
   </section>
 
-  <!-- ================= نمونه کارها ================= -->
+  <!-- نمونه کارها -->
   <section id="portfolioSection" class="section">
-
     <div class="panel">
-      <h3 id="portfolioFormTitle">ثبت نمونه‌کار جدید</h3>
-      <input id="portfolioId" type="hidden">
-
-      <label>عنوان نمونه‌کار</label>
-      <input id="portfolioTitle" placeholder="مثلاً نصب مانیتور اندروید">
-
+      <h3 id="portfolioFormTitle">ثبت نمونه‌کار جدید</h3><input id="portfolioId" type="hidden">
+      <label>عنوان نمونه‌کار</label><input id="portfolioTitle" placeholder="مثلاً نصب مانیتور اندروید">
       <label>دسته‌بندی</label>
-      <select id="portfolioCategory">
-        <option value="نصب مانیتور">نصب مانیتور</option>
-        <option value="نصب دوربین">نصب دوربین</option>
-        <option value="سیستم صوتی">سیستم صوتی</option>
-        <option value="نصب آپشن">نصب آپشن</option>
-        <option value="سایر">سایر</option>
-      </select>
-
-      <label>مدل خودرو</label>
-      <input id="portfolioCarModel" placeholder="مثلاً بنز E کلاس">
-
-      <label>توضیحات</label>
-      <textarea id="portfolioDescription" rows="4"></textarea>
-
-      <label>تصاویر نمونه‌کار (چند عکس قابل انتخاب است)</label>
-      <input id="portfolioPhotos" type="file"
-        accept="image/jpeg,image/png,image/webp" multiple>
-
+      <select id="portfolioCategory"><option value="نصب مانیتور">نصب مانیتور</option><option value="نصب دوربین">نصب دوربین</option><option value="سیستم صوتی">سیستم صوتی</option><option value="نصب آپشن">نصب آپشن</option><option value="سایر">سایر</option></select>
+      <label>مدل خودرو</label><input id="portfolioCarModel" placeholder="مثلاً بنز E کلاس">
+      <label>توضیحات</label><textarea id="portfolioDescription" rows="4"></textarea>
+      <div id="portfolioExisting" class="hidden"><p>تصاویر ثبت‌شده</p><div id="portfolioExistingPreview" class="preview"></div></div>
+      <label>تصاویر نمونه‌کار (چند عکس قابل انتخاب است)</label><input id="portfolioPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
       <div id="portfolioPreview" class="preview"></div>
       <small>تصاویر جدید به تصاویر قبلی اضافه می‌شوند. حداکثر حجم هر عکس ۱۰ مگابایت است.</small>
-
-      <label>
-        <input id="portfolioActive" type="checkbox" checked>
-        نمایش نمونه‌کار در سایت
-      </label>
-
-      <button id="savePortfolioBtn">ثبت نمونه‌کار</button>
-      <button id="cancelPortfolioBtn" class="secondary hidden">لغو ویرایش</button>
+      <label><input id="portfolioActive" type="checkbox" checked> نمایش نمونه‌کار در سایت</label>
+      <button id="savePortfolioBtn">ثبت نمونه‌کار</button><button id="cancelPortfolioBtn" class="secondary hidden">لغو ویرایش</button>
       <p id="portfolioMessage" class="message"></p>
     </div>
-
-    <div class="panel">
-      <h3>فهرست نمونه‌کارها</h3>
-      <div id="portfolioList">در حال دریافت...</div>
-    </div>
+    <div class="panel"><h3>فهرست نمونه‌کارها</h3><div id="portfolioList">در حال دریافت...</div></div>
   </section>
 
-  <!-- ================= تعمیرات ================= -->
+  <!-- تعمیرات -->
   <section id="repairsSection" class="section">
-
     <div class="panel">
-      <h3 id="repairFormTitle">ثبت تعمیر جدید</h3>
-      <input id="repairId" type="hidden">
-
-      <label>عنوان تعمیر</label>
-      <input id="repairTitle" placeholder="مثلاً تعمیر مانیتور خودرو">
-
+      <h3 id="repairFormTitle">ثبت تعمیر جدید</h3><input id="repairId" type="hidden">
+      <label>عنوان تعمیر</label><input id="repairTitle" placeholder="مثلاً تعمیر مانیتور خودرو">
       <label>نوع تعمیر</label>
-      <select id="repairCategory">
-        <option value="تعمیر مانیتور">تعمیر مانیتور</option>
-        <option value="تعمیر سیستم صوتی">تعمیر سیستم صوتی</option>
-        <option value="تعمیر آمپلی‌فایر">تعمیر آمپلی‌فایر</option>
-        <option value="تعمیر ساب‌ووفر">تعمیر ساب‌ووفر</option>
-        <option value="تعمیر دوربین">تعمیر دوربین</option>
-        <option value="سایر">سایر</option>
-      </select>
-
-      <label>برند خودرو</label>
-      <input id="repairBrand" placeholder="مثلاً چری">
-
-      <label>مدل خودرو</label>
-      <input id="repairModel" placeholder="مثلاً تیگو ۷">
-
-      <label>توضیحات تعمیر</label>
-      <textarea id="repairDescription" rows="4"></textarea>
-
-      <hr>
-      <h3>تصاویر تعمیر</h3>
-
-      <label>تصاویر قبل از تعمیر</label>
-      <input id="repairBeforePhotos" type="file"
-        accept="image/jpeg,image/png,image/webp" multiple>
-      <div id="repairBeforePreview" class="preview"></div>
-
-      <label>تصاویر بعد از تعمیر</label>
-      <input id="repairAfterPhotos" type="file"
-        accept="image/jpeg,image/png,image/webp" multiple>
-      <div id="repairAfterPreview" class="preview"></div>
-
-      <label>تصاویر عادی یا تکمیلی</label>
-      <input id="repairNormalPhotos" type="file"
-        accept="image/jpeg,image/png,image/webp" multiple>
-      <div id="repairNormalPreview" class="preview"></div>
-
-      <small>حداکثر حجم هر عکس ۱۰ مگابایت است.</small>
-
-      <label>
-        <input id="repairActive" type="checkbox" checked>
-        نمایش تعمیر در سایت
-      </label>
-
-      <button id="saveRepairBtn">ثبت تعمیر</button>
-      <button id="cancelRepairBtn" class="secondary hidden">لغو ویرایش</button>
+      <select id="repairCategory"><option value="تعمیر مانیتور">تعمیر مانیتور</option><option value="تعمیر سیستم صوتی">تعمیر سیستم صوتی</option><option value="تعمیر آمپلی‌فایر">تعمیر آمپلی‌فایر</option><option value="تعمیر ساب‌ووفر">تعمیر ساب‌ووفر</option><option value="تعمیر دوربین">تعمیر دوربین</option><option value="سایر">سایر</option></select>
+      <div class="grid"><div><label>برند خودرو</label><input id="repairBrand" placeholder="مثلاً چری"></div><div><label>مدل خودرو</label><input id="repairModel" placeholder="مثلاً تیگو ۷"></div></div>
+      <label>توضیحات تعمیر</label><textarea id="repairDescription" rows="4"></textarea>
+      <div id="repairExisting" class="hidden"><p>تصاویر ثبت‌شده</p><div id="repairExistingPreview"></div></div>
+      <hr><h3>تصاویر تعمیر</h3>
+      <label>تصاویر قبل از تعمیر</label><input id="repairBeforePhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div id="repairBeforePreview" class="preview"></div>
+      <label>تصاویر بعد از تعمیر</label><input id="repairAfterPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div id="repairAfterPreview" class="preview"></div>
+      <label>تصاویر عادی یا تکمیلی</label><input id="repairNormalPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div id="repairNormalPreview" class="preview"></div>
+      <small>حداکثر حجم هر عکس ۱۰ مگابایت است. تصاویر تازه به تصاویر قبلی اضافه می‌شوند.</small>
+      <label><input id="repairActive" type="checkbox" checked> نمایش تعمیر در سایت</label>
+      <button id="saveRepairBtn">ثبت تعمیر</button><button id="cancelRepairBtn" class="secondary hidden">لغو ویرایش</button>
       <p id="repairMessage" class="message"></p>
     </div>
-
-    <div class="panel">
-      <h3>فهرست تعمیرات</h3>
-      <div id="repairsList">در حال دریافت...</div>
-    </div>
+    <div class="panel"><h3>فهرست تعمیرات</h3><div id="repairsList">در حال دریافت...</div></div>
   </section>
-
 </div>
-
 </div>
 
 <script>
 "use strict";
 
-/* تنظیمات Supabase */
-
-const SUPABASE_URL =
-"https://gjyfiznrvxizpoedfceu.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_HiXEKqyBxqCgTqH-1Z_q9Q_SeiP41f9";
-
-const ADMIN_UID =
-"1dc701b8-cd6c-42a1-8016-161488a06340";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+const SUPABASE_URL = "https://gjyfiznrvxizpoedfceu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_HiXEKqyBxqCgTqH-1Z_q9Q_SeiP41f9";
+const ADMIN_UID = "1dc701b8-cd6c-42a1-8016-161488a06340";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-
-let editingProduct = null;
-let editingPortfolio = null;
-let editingRepair = null;
-
-function msg(id,text){
-  $(id).textContent = text;
-}
-
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  }[c]));
-}
-
-function formatPrice(value){
-  if(value === null || value === undefined || value === ""){
-    return "ثبت نشده";
-  }
-  return Number(value).toLocaleString("fa-IR") + " تومان";
-}
-
-function validateFiles(files){
-  for(const file of files){
-    if(file.size > 10 * 1024 * 1024){
-      throw new Error("حجم هر عکس باید حداکثر ۱۰ مگابایت باشد.");
-    }
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-      throw new Error("فرمت عکس باید JPG یا PNG یا WEBP باشد.");
-    }
-  }
-}
-
-function safeFileName(name){
-  return name.replace(/[^a-zA-Z0-9._-]/g,"_");
-}
-
-function makePath(folder,file){
-  return folder + "/" + crypto.randomUUID() + "-" + safeFileName(file.name);
-}
-
-function showPreview(inputId,previewId){
-  const files = Array.from($(inputId).files);
-  const box = $(previewId);
-  box.innerHTML = "";
-
-  for(const file of files){
-    const url = URL.createObjectURL(file);
-    const img = document.createElement("img");
-    img.src = url;
-    img.alt = "پیش‌نمایش تصویر";
-    box.appendChild(img);
-  }
-}
-
-
-/* آپلود در Storage */
-
-async function uploadToBucket(bucket,path,file){
-
-  if(!file || !file.size){
-    throw new Error("فایل انتخاب‌شده معتبر نیست.");
-  }
-
-  validateFiles([file]);
-
-  const {data:sessionData,error:sessionError} =
-    await db.auth.getSession();
-
-  if(sessionError) throw sessionError;
-
-  if(!sessionData.session){
-    throw new Error("ابتدا وارد پنل مدیریت شوید.");
-  }
-
-  try{
-
-    const {data,error} = await db.storage
-      .from(bucket)
-      .upload(path,file,{
-        cacheControl:"3600",
-        contentType:file.type,
-        upsert:true
-      });
-
-    if(error) throw error;
-
-    const {data:publicData} = db.storage
-      .from(bucket)
-      .getPublicUrl(path);
-
-    if(!publicData.publicUrl){
-      throw new Error("آدرس تصویر ساخته نشد.");
-    }
-
-    return publicData.publicUrl;
-
-  }catch(error){
-
-    console.error("Storage Upload Error:",error);
-
-throw new Error(
-  "خطای آپلود عکس: " +
-  (error.message || error.name || String(error))
-);
-  }
-}
-
-
-/* بررسی حساب مدیر */
-
-async function requireAdmin(){
-  const {data,error} = await db.auth.getSession();
-
-  if(error) throw error;
-
-  const session = data.session;
-
-  if(!session){
-    $("loginPanel").classList.remove("hidden");
-    $("adminPanel").classList.add("hidden");
-    return false;
-  }
-
-  if(session.user.id !== ADMIN_UID){
-    await db.auth.signOut();
-    $("loginPanel").classList.remove("hidden");
-    $("adminPanel").classList.add("hidden");
-    msg("loginMessage","این حساب دسترسی مدیریت سایت را ندارد.");
-    return false;
-  }
-
-  $("loginPanel").classList.add("hidden");
-  $("adminPanel").classList.remove("hidden");
-  return true;
-}
-
-/* ورود و خروج */
-
-async function login(){
-  msg("loginMessage","در حال ورود...");
-  $("loginBtn").disabled = true;
-
-  try{
-    const {error} = await db.auth.signInWithPassword({
-      email:$("email").value.trim(),
-      password:$("password").value
-    });
-
-    if(error) throw error;
-
-    await initializeAdmin();
-
-  }catch(error){
-    msg("loginMessage","خطا در ورود: " + error.message);
-  }finally{
-    $("loginBtn").disabled = false;
-  }
-}
-
-async function logout(){
-  await db.auth.signOut();
-  location.reload();
-}
-
-async function forgotPassword(){
-  const email = $("email").value.trim();
-
-  if(!email){
-    msg("loginMessage","ابتدا ایمیل مدیر را وارد کن.");
-    return;
-  }
-
-  msg("loginMessage","در حال ارسال ایمیل بازیابی...");
-
-  const {error} = await db.auth.resetPasswordForEmail(email,{
-    redirectTo:"https://monitoroption.ir/admin.html"
-  });
-
-  if(error){
-    msg("loginMessage","خطا: " + error.message);
-  }else{
-    msg("loginMessage","ایمیل بازیابی ارسال شد.");
-  }
-}
-
-/* بازیابی رمز */
-
-function showResetPanel(){
-  $("loginPanel").classList.add("hidden");
-  $("adminPanel").classList.add("hidden");
-
-  let box = $("resetPanel");
-
-  if(box) return;
-
-  box = document.createElement("div");
-  box.id = "resetPanel";
-  box.className = "panel";
-
-  box.innerHTML = `
-    <h3>تعیین رمز عبور جدید</h3>
-    <input id="newPassword" type="password" placeholder="رمز جدید">
-    <input id="confirmPassword" type="password" placeholder="تکرار رمز جدید">
-    <button id="changePasswordBtn">ثبت رمز جدید</button>
-    <p id="resetMessage" class="message"></p>
-  `;
-
-  document.querySelector(".container").appendChild(box);
-  $("changePasswordBtn").addEventListener("click",changePassword);
-}
-
-async function changePassword(){
-  const password = $("newPassword").value;
-  const confirm = $("confirmPassword").value;
-
-  if(password.length < 8){
-    msg("resetMessage","رمز باید حداقل ۸ کاراکتر باشد.");
-    return;
-  }
-
-  if(password !== confirm){
-    msg("resetMessage","رمزها یکسان نیستند.");
-    return;
-  }
-
-  msg("resetMessage","در حال ثبت رمز جدید...");
-
-  const {error} = await db.auth.updateUser({password});
-
-  if(error){
-    msg("resetMessage","خطا: " + error.message);
-    return;
-  }
-
-  msg("resetMessage","رمز جدید ثبت شد.");
-  setTimeout(()=>location.href="/admin.html",1500);
-}
-
-/* راه‌اندازی پنل */
-
-async function initializeAdmin(){
-  try{
-    const allowed = await requireAdmin();
-    if(!allowed) return;
-
-    await Promise.all([
-      loadProducts(),
-      loadPortfolio(),
-      loadRepairs()
-    ]);
-
-  }catch(error){
-    msg("loginMessage","خطا در بارگذاری پنل: " + error.message);
-  }
-}
-
-async function checkSession(){
-  const hash = new URLSearchParams(location.hash.substring(1));
-  const params = new URLSearchParams(location.search);
-
-  if(hash.get("error_description")){
-    msg("loginMessage","لینک بازیابی رمز نامعتبر یا منقضی شده است.");
-    return;
-  }
-
-  if(hash.get("type")==="recovery" || params.get("type")==="recovery"){
-    showResetPanel();
-    return;
-  }
-
-  await initializeAdmin();
-}
-
-/* تغییر تب‌ها */
-
-document.querySelectorAll("[data-tab]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
-    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-
-    button.classList.add("active");
-    $(button.dataset.tab).classList.add("active");
-  });
-});
-
-/* ================= محصولات ================= */
-
-async function loadProducts(){
-  const box = $("productsList");
-  box.textContent = "در حال دریافت محصولات...";
-
-  const {data:products,error} = await db
-    .from("products")
-    .select("*")
-    .order("id",{ascending:false});
-
-  if(error){
-    box.textContent = "خطا: " + error.message;
-    return;
-  }
-
-  if(!products.length){
-    box.textContent = "هنوز محصولی ثبت نشده است.";
-    return;
-  }
-
-  const {data:photos,error:photoError} = await db
-    .from("product_images")
-    .select("*");
-
-  if(photoError){
-    box.textContent = "خطا در دریافت تصاویر: " + photoError.message;
-    return;
-  }
-
-  box.innerHTML = products.map(p=>{
-    const images = photos.filter(x=>String(x.product_id)===String(p.id));
-
-    return `
-      <div class="item">
-        <h3>${escapeHTML(p.name)}</h3>
-        ${p.image_url ? `<img src="${escapeHTML(p.image_url)}" alt="عکس اصلی" loading="lazy">` : ""}
-        <p>برند خودرو: ${escapeHTML(p.brand)}</p>
-        <p>مدل خودرو: ${escapeHTML(p.model)}</p>
-        <p>قیمت: ${formatPrice(p.price)}</p>
-        <p class="status">${p.is_active ? "منتشر شده" : "منتشر نشده"}</p>
-        <div class="images">
-          ${images.map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر محصول" loading="lazy">`).join("")}
-        </div>
-        <div class="actions">
-          <button data-action="edit-product" data-id="${p.id}">ویرایش</button>
-          <button class="secondary" data-action="toggle-product"
-            data-id="${p.id}" data-active="${!p.is_active}">
-            ${p.is_active ? "عدم انتشار" : "انتشار"}
-          </button>
-          <button class="danger" data-action="delete-product" data-id="${p.id}">حذف</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-async function saveProduct(){
-  const name = $("productName").value.trim();
-  const files = Array.from($("productPhotos").files);
-  const replacement = $("productReplaceImage").files[0];
-
-  if(!name){
-    msg("productMessage","نام محصول را وارد کن.");
-    return;
-  }
-
-  if($("productPrice").value !== "" && Number($("productPrice").value)<0){
-    msg("productMessage","قیمت نمی‌تواند منفی باشد.");
-    return;
-  }
-
-  try{
-    validateFiles(files);
-    if(replacement) validateFiles([replacement]);
-
-    $("saveProductBtn").disabled = true;
-    msg("productMessage","در حال ذخیره محصول...");
-
-    const product = {
-      name,
-      brand:$("productBrand").value.trim(),
-      model:$("productModel").value.trim(),
-      description:$("productDescription").value.trim(),
-      price:$("productPrice").value==="" ? null : Number($("productPrice").value),
-      is_active:$("productActive").checked
-    };
-
-    let id = editingProduct;
-
-    if(id){
-      const {error} = await db.from("products").update(product).eq("id",id);
-      if(error) throw error;
-    }else{
-      const {data,error} = await db.from("products")
-        .insert(product).select("id").single();
-      if(error) throw error;
-      id = data.id;
-    }
-
-    if(replacement){
-      const url = await uploadToBucket(
-        "products",
-        makePath(String(id),replacement),
-        replacement
-      );
-
-      const {error} = await db.from("products")
-        .update({image_url:url}).eq("id",id);
-
-      if(error) throw error;
-    }
-
-    for(let i=0;i<files.length;i++){
-      const url = await uploadToBucket(
-        "products",
-        makePath(String(id),files[i]),
-        files[i]
-      );
-
-      const {error} = await db.from("product_images").insert({
-        product_id:id,
-        image_url:url
-      });
-
-      if(error) throw error;
-
-      if(!editingProduct && i===0 && !replacement){
-        const {error:updateError} = await db.from("products")
-          .update({image_url:url}).eq("id",id);
-        if(updateError) throw updateError;
-      }
-    }
-
-    msg("productMessage","محصول ذخیره شد.");
-    resetProductForm();
-    await loadProducts();
-
-  }catch(error){
-    msg("productMessage","خطا: " + error.message);
-  }finally{
-    $("saveProductBtn").disabled = false;
-  }
-}
-
-async function editProduct(id){
-  const {data:p,error} = await db.from("products")
-    .select("*").eq("id",id).single();
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  editingProduct = id;
-  $("productName").value = p.name || "";
-  $("productBrand").value = p.brand || "";
-  $("productModel").value = p.model || "";
-  $("productPrice").value = p.price ?? "";
-  $("productDescription").value = p.description || "";
-  $("productActive").checked = !!p.is_active;
-
-  $("productPhotos").value = "";
-  $("productReplaceImage").value = "";
-
-  $("productCurrentPreview").innerHTML = p.image_url
-    ? `<img src="${escapeHTML(p.image_url)}" alt="عکس فعلی">`
-    : "عکس اصلی ثبت نشده است.";
-
-  $("productCurrentImage").classList.remove("hidden");
-  $("productReplaceImage").classList.remove("hidden");
-  $("productReplaceLabel").classList.remove("hidden");
-
-  $("productFormTitle").textContent = "ویرایش محصول";
-  $("saveProductBtn").textContent = "ذخیره تغییرات";
-  $("cancelProductBtn").classList.remove("hidden");
-
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-async function toggleProduct(id,active){
-  const {error} = await db.from("products")
-    .update({is_active:active}).eq("id",id);
-
-  if(error) alert(error.message);
-  else await loadProducts();
-}
-
-async function deleteProduct(id){
-  if(!confirm("محصول حذف شود؟ تصاویر ذخیره‌شده در Storage باقی می‌مانند.")) return;
-
-  const {error:photosError} = await db.from("product_images")
-    .delete().eq("product_id",id);
-
-  if(photosError){
-    alert("خطا در حذف اطلاعات تصاویر: " + photosError.message);
-    return;
-  }
-
-  const {error} = await db.from("products").delete().eq("id",id);
-
-  if(error){
-    alert("خطا: " + error.message);
-    return;
-  }
-
-  await loadProducts();
-}
-
-function resetProductForm(){
-  editingProduct = null;
-
-  ["productName","productBrand","productModel","productPrice",
-   "productDescription","productPhotos","productReplaceImage"].forEach(id=>$(id).value="");
-
-  $("productActive").checked = false;
-  $("productCurrentImage").classList.add("hidden");
-  $("productReplaceImage").classList.add("hidden");
-  $("productReplaceLabel").classList.add("hidden");
-  $("productCurrentPreview").innerHTML = "";
-
-  $("productFormTitle").textContent = "افزودن محصول جدید";
-  $("saveProductBtn").textContent = "ذخیره محصول";
-  $("cancelProductBtn").classList.add("hidden");
-}
-
-/* ================= نمونه‌کارها ================= */
-
-async function loadPortfolio(){
-  const box = $("portfolioList");
-  box.textContent = "در حال دریافت نمونه‌کارها...";
-
-  const {data:items,error} = await db.from("portfolio_items")
-    .select("*").order("id",{ascending:false});
-
-  if(error){
-    box.textContent = "خطا: " + error.message;
-    return;
-  }
-
-  if(!items.length){
-    box.textContent = "هنوز نمونه‌کاری ثبت نشده است.";
-    return;
-  }
-
-  const {data:photos,error:photoError} = await db.from("portfolio_images")
-    .select("*").order("sort_order",{ascending:true});
-
-  if(photoError){
-    box.textContent = "خطا در دریافت تصاویر: " + photoError.message;
-    return;
-  }
-
-  box.innerHTML = items.map(item=>{
-    const images = photos.filter(x=>String(x.portfolio_id)===String(item.id));
-
-    return `
-      <div class="item">
-        <h3>${escapeHTML(item.title)}</h3>
-        <p>دسته‌بندی: ${escapeHTML(item.category)}</p>
-        <p>مدل خودرو: ${escapeHTML(item.car_model)}</p>
-        <p>${escapeHTML(item.description)}</p>
-        <p class="status">${item.is_active ? "نمایش در سایت" : "عدم نمایش"}</p>
-        <div class="images">
-          ${item.image_url ? `<img src="${escapeHTML(item.image_url)}" alt="نمونه‌کار">` : ""}
-          ${images.map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر نمونه‌کار" loading="lazy">`).join("")}
-        </div>
-        <div class="actions">
-          <button data-action="edit-portfolio" data-id="${item.id}">ویرایش</button>
-          <button class="secondary" data-action="toggle-portfolio"
-            data-id="${item.id}" data-active="${!item.is_active}">
-            ${item.is_active ? "عدم انتشار" : "انتشار"}
-          </button>
-          <button class="danger" data-action="delete-portfolio" data-id="${item.id}">حذف</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-async function savePortfolio(){
-  const title = $("portfolioTitle").value.trim();
-  const files = Array.from($("portfolioPhotos").files);
-
-  if(!title){
-    msg("portfolioMessage","عنوان نمونه‌کار را وارد کن.");
-    return;
-  }
-
-  try{
-    validateFiles(files);
-    $("savePortfolioBtn").disabled = true;
-    msg("portfolioMessage","در حال ذخیره نمونه‌کار...");
-
-    const record = {
-      title,
-      category:$("portfolioCategory").value,
-      car_model:$("portfolioCarModel").value.trim(),
-      description:$("portfolioDescription").value.trim(),
-      is_active:$("portfolioActive").checked
-    };
-
-    let id = editingPortfolio;
-    let oldMainImage = null;
-
-    if(id){
-      const {data:old,error:oldError} = await db.from("portfolio_items")
-        .select("image_url").eq("id",id).single();
-
-      if(oldError) throw oldError;
-      oldMainImage = old.image_url;
-
-      const {error} = await db.from("portfolio_items")
-        .update(record).eq("id",id);
-
-      if(error) throw error;
-    }else{
-      const {data,error} = await db.from("portfolio_items")
-        .insert(record).select("id").single();
-
-      if(error) throw error;
-      id = data.id;
-    }
-
-    for(let i=0;i<files.length;i++){
-      const url = await uploadToBucket(
-        "portfolio",
-      makePath("Admin-Portfolio",files[i]),  
-        files[i]
-      );
-
-      const {error} = await db.from("portfolio_images").insert({
-        portfolio_id:id,
-        image_url:url,
-        sort_order:i
-      });
-
-      if(error) throw error;
-
-      if(i===0 && !oldMainImage){
-        const {error:updateError} = await db.from("portfolio_items")
-          .update({image_url:url}).eq("id",id);
-        if(updateError) throw updateError;
-      }
-    }
-
-    msg("portfolioMessage","نمونه‌کار ذخیره شد.");
-    resetPortfolioForm();
-    await loadPortfolio();
-
-  }catch(error){
-    msg("portfolioMessage","خطا: " + error.message);
-  }finally{
-    $("savePortfolioBtn").disabled = false;
-  }
-}
-
-async function editPortfolio(id){
-  const {data:p,error} = await db.from("portfolio_items")
-    .select("*").eq("id",id).single();
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  editingPortfolio = id;
-  $("portfolioTitle").value = p.title || "";
-  $("portfolioCategory").value = p.category || "سایر";
-  $("portfolioCarModel").value = p.car_model || "";
-  $("portfolioDescription").value = p.description || "";
-  $("portfolioActive").checked = !!p.is_active;
-  $("portfolioPhotos").value = "";
-
-  $("portfolioFormTitle").textContent = "ویرایش نمونه‌کار";
-  $("savePortfolioBtn").textContent = "ذخیره تغییرات";
-  $("cancelPortfolioBtn").classList.remove("hidden");
-
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-async function togglePortfolio(id,active){
-  const {error} = await db.from("portfolio_items")
-    .update({is_active:active}).eq("id",id);
-
-  if(error) alert(error.message);
-  else await loadPortfolio();
-}
-
-async function deletePortfolio(id){
-  if(!confirm("نمونه‌کار حذف شود؟ فایل‌های تصاویر در Storage باقی می‌مانند.")) return;
-
-  const {error:imagesError} = await db.from("portfolio_images")
-    .delete().eq("portfolio_id",id);
-
-  if(imagesError){
-    alert("خطا در حذف اطلاعات تصاویر: " + imagesError.message);
-    return;
-  }
-
-  const {error} = await db.from("portfolio_items").delete().eq("id",id);
-
-  if(error){
-    alert("خطا: " + error.message);
-    return;
-  }
-
-  await loadPortfolio();
-}
-
-function resetPortfolioForm(){
-  editingPortfolio = null;
-
-  $("portfolioTitle").value = "";
-  $("portfolioCategory").value = "نصب مانیتور";
-  $("portfolioCarModel").value = "";
-  $("portfolioDescription").value = "";
-  $("portfolioPhotos").value = "";
-  $("portfolioPreview").innerHTML = "";
-  $("portfolioActive").checked = true;
-
-  $("portfolioFormTitle").textContent = "ثبت نمونه‌کار جدید";
-  $("savePortfolioBtn").textContent = "ثبت نمونه‌کار";
-  $("cancelPortfolioBtn").classList.add("hidden");
-}
-
-/* ================= تعمیرات ================= */
-
-async function loadRepairs(){
-  const box = $("repairsList");
-  box.textContent = "در حال دریافت تعمیرات...";
-
-  const {data:items,error} = await db.from("repair_items")
-    .select("*").order("id",{ascending:false});
-
-  if(error){
-    box.textContent = "خطا: " + error.message;
-    return;
-  }
-
-  if(!items.length){
-    box.textContent = "هنوز تعمیری ثبت نشده است.";
-    return;
-  }
-
-  const {data:photos,error:photoError} = await db.from("repair_images")
-    .select("*").order("sort_order",{ascending:true});
-
-  if(photoError){
-    box.textContent = "خطا در دریافت تصاویر: " + photoError.message;
-    return;
-  }
-
-  box.innerHTML = items.map(item=>{
-    const images = photos.filter(x=>String(x.repair_id)===String(item.id));
-
-    const group = type=>images
-      .filter(x=>x.image_type===type)
-      .map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر تعمیر" loading="lazy">`)
-      .join("");
-
-    return `
-      <div class="item">
-        <h3>${escapeHTML(item.title)}</h3>
-        <p>نوع تعمیر: ${escapeHTML(item.category)}</p>
-        <p>برند خودرو: ${escapeHTML(item.vehicle_brand)}</p>
-        <p>مدل خودرو: ${escapeHTML(item.car_model)}</p>
-        <p>${escapeHTML(item.description)}</p>
-        <p class="status">${item.is_active ? "نمایش در سایت" : "عدم نمایش"}</p>
-
-        <p>تصاویر قبل از تعمیر</p>
-        <div class="images">${group("before")}</div>
-
-        <p>تصاویر بعد از تعمیر</p>
-        <div class="images">${group("after")}</div>
-
-        <p>تصاویر تکمیلی</p>
-        <div class="images">${group("normal")}</div>
-
-        <div class="actions">
-          <button data-action="edit-repair" data-id="${item.id}">ویرایش</button>
-          <button class="secondary" data-action="toggle-repair"
-            data-id="${item.id}" data-active="${!item.is_active}">
-            ${item.is_active ? "عدم انتشار" : "انتشار"}
-          </button>
-          <button class="danger" data-action="delete-repair" data-id="${item.id}">حذف</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
-
-async function uploadRepairImages(repairId,files,type){
-  for(let i=0;i<files.length;i++){
-
-    const path = makePath("Admin-Repair",files[i]);
-
-    const url = await uploadToBucket(
-      "portfolio",
-      path,
-      files[i]
-    );
-
-    const {error} = await db
-      .from("repair_images")
-      .insert({
-        repair_id:repairId,
-        image_url:url,
-        image_type:type,
-        sort_order:i
-      });
-
-    if(error) throw error;
-  }
-}
-
-    
-async function saveRepair(){
-  const title = $("repairTitle").value.trim();
-
-  const before = Array.from($("repairBeforePhotos").files);
-  const after = Array.from($("repairAfterPhotos").files);
-  const normal = Array.from($("repairNormalPhotos").files);
-
-  if(!title){
-    msg("repairMessage","عنوان تعمیر را وارد کن.");
-    return;
-  }
-
-  try{
-    validateFiles([...before,...after,...normal]);
-
-    $("saveRepairBtn").disabled = true;
-    msg("repairMessage","در حال ذخیره تعمیر...");
-
-    const record = {
-      title,
-      category:$("repairCategory").value,
-      vehicle_brand:$("repairBrand").value.trim(),
-      car_model:$("repairModel").value.trim(),
-      description:$("repairDescription").value.trim(),
-      is_active:$("repairActive").checked
-    };
-
-    let id = editingRepair;
-
-    if(id){
-      const {error} = await db.from("repair_items")
-        .update(record).eq("id",id);
-
-      if(error) throw error;
-    }else{
-      const {data,error} = await db.from("repair_items")
-        .insert(record).select("id").single();
-
-      if(error) throw error;
-      id = data.id;
-    }
-
-    await uploadRepairImages(id,before,"before");
-    await uploadRepairImages(id,after,"after");
-    await uploadRepairImages(id,normal,"normal");
-
-    msg("repairMessage","اطلاعات تعمیر ذخیره شد.");
-    resetRepairForm();
-    await loadRepairs();
-
-  }catch(error){
-    msg("repairMessage","خطا: " + error.message);
-  }finally{
-    $("saveRepairBtn").disabled = false;
-  }
-}
-
-async function editRepair(id){
-  const {data:p,error} = await db.from("repair_items")
-    .select("*").eq("id",id).single();
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  editingRepair = id;
-  $("repairTitle").value = p.title || "";
-  $("repairCategory").value = p.category || "تعمیر مانیتور";
-  $("repairBrand").value = p.vehicle_brand || "";
-  $("repairModel").value = p.car_model || "";
-  $("repairDescription").value = p.description || "";
-  $("repairActive").checked = !!p.is_active;
-
-  $("repairBeforePhotos").value = "";
-  $("repairAfterPhotos").value = "";
-  $("repairNormalPhotos").value = "";
-
-  $("repairFormTitle").textContent = "ویرایش تعمیر";
-  $("saveRepairBtn").textContent = "ذخیره تغییرات";
-  $("cancelRepairBtn").classList.remove("hidden");
-
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-async function toggleRepair(id,active){
-  const {error} = await db.from("repair_items")
-    .update({is_active:active}).eq("id",id);
-
-  if(error) alert(error.message);
-  else await loadRepairs();
-}
-
-async function deleteRepair(id){
-  if(!confirm("این تعمیر حذف شود؟ تصاویر ذخیره‌شده در Storage باقی می‌مانند.")) return;
-
-  const {error} = await db.from("repair_items").delete().eq("id",id);
-
-  if(error){
-    alert("خطا: " + error.message);
-    return;
-  }
-
-  await loadRepairs();
-}
-
-function resetRepairForm(){
-  editingRepair = null;
-
-  $("repairTitle").value = "";
-  $("repairCategory").value = "تعمیر مانیتور";
-  $("repairBrand").value = "";
-  $("repairModel").value = "";
-  $("repairDescription").value = "";
-
-  $("repairBeforePhotos").value = "";
-  $("repairAfterPhotos").value = "";
-  $("repairNormalPhotos").value = "";
-
-  $("repairBeforePreview").innerHTML = "";
-  $("repairAfterPreview").innerHTML = "";
-  $("repairNormalPreview").innerHTML = "";
-
-  $("repairActive").checked = true;
-  $("repairFormTitle").textContent = "ثبت تعمیر جدید";
-  $("saveRepairBtn").textContent = "ثبت تعمیر";
-  $("cancelRepairBtn").classList.add("hidden");
-}
-
-/* ================= رویدادهای کلیک ================= */
-
-document.addEventListener("click",async event=>{
-  const button = event.target.closest("[data-action]");
-  if(!button) return;
-
-  const id = button.dataset.id;
-  const action = button.dataset.action;
-
-  try{
-    if(action==="edit-product") await editProduct(id);
-    if(action==="toggle-product") await toggleProduct(id,button.dataset.active==="true");
-    if(action==="delete-product") await deleteProduct(id);
-
-    if(action==="edit-portfolio") await editPortfolio(id);
-    if(action==="toggle-portfolio") await togglePortfolio(id,button.dataset.active==="true");
-    if(action==="delete-portfolio") await deletePortfolio(id);
-
-    if(action==="edit-repair") await editRepair(id);
-    if(action==="toggle-repair") await toggleRepair(id,button.dataset.active==="true");
-    if(action==="delete-repair") await deleteRepair(id);
-
-  }catch(error){
-    alert("خطا: " + error.message);
-  }
-});
-
-/* دکمه‌ها */
-
-$("loginBtn").addEventListener("click",login);
-$("forgotBtn").addEventListener("click",forgotPassword);
-$("logoutBtn").addEventListener("click",logout);
-
-$("refreshBtn").addEventListener("click",async()=>{
-  await initializeAdmin();
-});
-
-$("saveProductBtn").addEventListener("click",saveProduct);
-$("cancelProductBtn").addEventListener("click",resetProductForm);
-
-$("savePortfolioBtn").addEventListener("click",savePortfolio);
-$("cancelPortfolioBtn").addEventListener("click",resetPortfolioForm);
-
-$("saveRepairBtn").addEventListener("click",saveRepair);
-$("cancelRepairBtn").addEventListener("click",resetRepairForm);
-
-/* پیش‌نمایش تصاویر */
-
-$("portfolioPhotos").addEventListener("change",()=>{
-  try{
-    validateFiles(Array.from($("portfolioPhotos").files));
-    showPreview("portfolioPhotos","portfolioPreview");
-  }catch(error){
-    msg("portfolioMessage",error.message);
-    $("portfolioPhotos").value = "";
-    $("portfolioPreview").innerHTML = "";
-  }
-});
-
-$("repairBeforePhotos").addEventListener("change",()=>{
-  try{
-    validateFiles(Array.from($("repairBeforePhotos").files));
-    showPreview("repairBeforePhotos","repairBeforePreview");
-  }catch(error){
-    msg("repairMessage",error.message);
-    $("repairBeforePhotos").value = "";
-  }
-});
-
-$("repairAfterPhotos").addEventListener("change",()=>{
-  try{
-    validateFiles(Array.from($("repairAfterPhotos").files));
-    showPreview("repairAfterPhotos","repairAfterPreview");
-  }catch(error){
-    msg("repairMessage",error.message);
-    $("repairAfterPhotos").value = "";
-  }
-});
-
-$("repairNormalPhotos").addEventListener("change",()=>{
-  try{
-    validateFiles(Array.from($("repairNormalPhotos").files));
-    showPreview("repairNormalPhotos","repairNormalPreview");
-  }catch(error){
-    msg("repairMessage",error.message);
-    $("repairNormalPhotos").value = "";
-  }
-});
-
-/* پیش‌نمایش عکس اصلی جدید محصول */
-
-$("productReplaceImage").addEventListener("change",()=>{
-  const file = $("productReplaceImage").files[0];
-  if(!file) return;
-
-  try{
-    validateFiles([file]);
-  }catch(error){
-    msg("productMessage",error.message);
-    $("productReplaceImage").value = "";
-  }
-});
-
-/* کنترل وضعیت ورود */
-
-db.auth.onAuthStateChange((event,session)=>{
-  if(event==="PASSWORD_RECOVERY"){
-    showResetPanel();
-    return;
-  }
-
-  if(event==="SIGNED_OUT"){
-    $("adminPanel").classList.add("hidden");
-    $("loginPanel").classList.remove("hidden");
-  }
-});
-
-/* شروع */
-
+let editingProduct=null,editingPortfolio=null,editingRepair=null;
+let currentProductHasMain=false;
+let cachedBrands=[],cachedCategories=[],currentProductPhotos=[],currentPortfolioPhotos=[],currentRepairPhotos=[];
+const previewUrls=new Map();
+
+function msg(id,text){$(id).textContent=text||"";}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function formatPrice(value){return value===null||value===undefined||value===""?"ثبت نشده":Number(value).toLocaleString("fa-IR")+" تومان";}
+function asNumber(value,fallback=0){const n=Number(value);return Number.isFinite(n)?n:fallback;}
+function validateFiles(files){for(const f of files){if(f.size>10*1024*1024)throw new Error("حجم هر عکس باید حداکثر ۱۰ مگابایت باشد.");if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error("فرمت عکس باید JPG یا PNG یا WEBP باشد.");}}
+function safeFileName(name){return String(name||"image").replace(/[^a-zA-Z0-9._-]/g,"_");}
+function makePath(folder,file){const token=window.crypto?.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);return folder+"/"+token+"-"+safeFileName(file.name);}
+function revokePreview(key){(previewUrls.get(key)||[]).forEach(URL.revokeObjectURL);previewUrls.set(key,[]);}
+function showPreview(inputId,previewId){const key=previewId;revokePreview(key);const box=$(previewId);box.innerHTML="";for(const f of Array.from($(inputId).files)){const url=URL.createObjectURL(f);previewUrls.get(key).push(url);const img=document.createElement("img");img.src=url;img.alt="پیش‌نمایش تصویر";box.appendChild(img);}}
+function slugify(value){return String(value||"").trim().toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-+|-+$/g,"")||("item-"+Date.now());}
+function calcFinalPrice(){const base=$("productPrice").value===""?null:asNumber($("productPrice").value);const increase=asNumber($("productIncrease").value);const discount=asNumber($("productDiscount").value);if(base===null){$("calculatedPrice").textContent="قیمت نهایی: ثبت نشده";return null;}if(increase<0||discount<0||discount>100){$("calculatedPrice").textContent="درصد افزایش یا تخفیف معتبر نیست.";return null;}const result=Math.round(base*(1+increase/100)*(1-discount/100));$("calculatedPrice").textContent="قیمت نهایی: "+formatPrice(result);return result;}
+function setOptions(selectId,items,placeholder,selected=""){const select=$(selectId);select.innerHTML="";const first=document.createElement("option");first.value="";first.textContent=placeholder;select.appendChild(first);for(const item of items){const op=document.createElement("option");op.value=String(item.id);op.textContent=(item.parent_id?"　↳ ":"")+item.name;if(String(item.id)===String(selected))op.selected=true;select.appendChild(op);}if(selected && !items.some(x=>String(x.id)===String(selected)))select.value=String(selected);}
+async function uploadToBucket(bucket,path,file){if(!file||!file.size)throw new Error("فایل انتخاب‌شده معتبر نیست.");validateFiles([file]);const {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError)throw sessionError;if(!sessionData.session)throw new Error("ابتدا وارد پنل مدیریت شوید.");const {error}=await db.storage.from(bucket).upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});if(error)throw new Error("خطای آپلود عکس: "+(error.message||error.name));const {data}=db.storage.from(bucket).getPublicUrl(path);if(!data?.publicUrl)throw new Error("آدرس تصویر ساخته نشد.");return data.publicUrl;}
+
+/* احراز هویت */
+async function requireAdmin(){const {data,error}=await db.auth.getSession();if(error)throw error;const session=data.session;if(!session){$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");return false;}if(session.user.id!==ADMIN_UID){await db.auth.signOut();$("loginPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");msg("loginMessage","این حساب دسترسی مدیریت سایت را ندارد.");return false;}$("loginPanel").classList.add("hidden");$("adminPanel").classList.remove("hidden");return true;}
+async function login(){msg("loginMessage","در حال ورود...");$("loginBtn").disabled=true;try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await initializeAdmin();}catch(e){msg("loginMessage","خطا در ورود: "+e.message);}finally{$("loginBtn").disabled=false;}}
+async function logout(){await db.auth.signOut();location.reload();}
+async function forgotPassword(){const email=$("email").value.trim();if(!email){msg("loginMessage","ابتدا ایمیل مدیر را وارد کن.");return;}msg("loginMessage","در حال ارسال ایمیل بازیابی...");const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:"https://monitoroption.ir/admin.html"});msg("loginMessage",error?"خطا: "+error.message:"ایمیل بازیابی ارسال شد.");}
+function showResetPanel(){ $("loginPanel").classList.add("hidden");$("adminPanel").classList.add("hidden");let box=$("resetPanel");if(box)return;box=document.createElement("div");box.id="resetPanel";box.className="panel";box.innerHTML='<h3>تعیین رمز عبور جدید</h3><input id="newPassword" type="password" placeholder="رمز جدید"><input id="confirmPassword" type="password" placeholder="تکرار رمز جدید"><button id="changePasswordBtn">ثبت رمز جدید</button><p id="resetMessage" class="message"></p>';document.querySelector(".container").appendChild(box);$("changePasswordBtn").addEventListener("click",changePassword);}
+async function changePassword(){const p=$("newPassword").value,c=$("confirmPassword").value;if(p.length<8){msg("resetMessage","رمز باید حداقل ۸ کاراکتر باشد.");return;}if(p!==c){msg("resetMessage","رمزها یکسان نیستند.");return;}msg("resetMessage","در حال ثبت رمز جدید...");const {error}=await db.auth.updateUser({password:p});if(error){msg("resetMessage","خطا: "+error.message);return;}msg("resetMessage","رمز جدید ثبت شد.");setTimeout(()=>location.href="/admin.html",1200);}
+async function initializeAdmin(){try{const allowed=await requireAdmin();if(!allowed)return;await Promise.all([loadTaxonomies(),loadProducts(),loadPortfolio(),loadRepairs()]);}catch(e){msg("loginMessage","خطا در بارگذاری پنل: "+e.message);}}
+async function checkSession(){const hash=new URLSearchParams(location.hash.substring(1));const params=new URLSearchParams(location.search);if(hash.get("error_description")){msg("loginMessage","لینک بازیابی رمز نامعتبر یا منقضی شده است.");return;}if(hash.get("type")==="recovery"||params.get("type")==="recovery"){showResetPanel();return;}await initializeAdmin();}
+
+/* تب‌ها */
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");}));
+
+/* برندها و دسته‌بندی‌ها */
+async function loadTaxonomies(){const [br,ca]=await Promise.all([db.from("brands").select("id,name,slug,is_active").order("name"),db.from("categories").select("id,name,slug,parent_id,sort_order,is_active").order("sort_order").order("name")]);if(br.error)throw br.error;if(ca.error)throw ca.error;cachedBrands=br.data||[];cachedCategories=ca.data||[];const activeBrands=cachedBrands.filter(x=>x.is_active);const activeCats=cachedCategories.filter(x=>x.is_active);setOptions("productCategory",activeCats,"بدون دسته‌بندی");setOptions("productBrandSelect",activeBrands,"بدون انتخاب از فهرست");$("brandsList").innerHTML=cachedBrands.length?cachedBrands.map(x=>`<div class="actions"><small>${escapeHTML(x.name)} ${x.is_active?"":"(غیرفعال)"}</small><button class="secondary" data-action="toggle-brand" data-id="${x.id}" data-active="${!x.is_active}">${x.is_active?"غیرفعال‌کردن":"فعال‌کردن"}</button></div>`).join(""):"<small>برندی ثبت نشده است.</small>";$("categoriesList").innerHTML=cachedCategories.length?cachedCategories.map(x=>`<div class="actions"><small>${escapeHTML(x.name)} ${x.is_active?"":"(غیرفعال)"}</small><button class="secondary" data-action="toggle-category" data-id="${x.id}" data-active="${!x.is_active}">${x.is_active?"غیرفعال‌کردن":"فعال‌کردن"}</button></div>`).join(""):"<small>دسته‌بندی ثبت نشده است.</small>";}
+async function addBrand(){const name=$("newBrandName").value.trim();if(!name){msg("taxonomyMessage","نام برند را وارد کن.");return;}try{const {error}=await db.from("brands").insert({name,slug:slugify(name),is_active:true});if(error)throw error;$("newBrandName").value="";msg("taxonomyMessage","برند ثبت شد.");await loadTaxonomies();}catch(e){msg("taxonomyMessage","خطا در ثبت برند: "+e.message);}}
+async function addCategory(){const name=$("newCategoryName").value.trim();if(!name){msg("taxonomyMessage","نام دسته‌بندی را وارد کن.");return;}try{const next=(cachedCategories.reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),0))+1;const {error}=await db.from("categories").insert({name,slug:slugify(name),sort_order:next,is_active:true});if(error)throw error;$("newCategoryName").value="";msg("taxonomyMessage","دسته‌بندی ثبت شد.");await loadTaxonomies();}catch(e){msg("taxonomyMessage","خطا در ثبت دسته‌بندی: "+e.message);}}
+async function toggleTaxonomy(table,id,active){const {error}=await db.from(table).update({is_active:active}).eq("id",id);if(error)throw error;await loadTaxonomies();}
+
+/* محصولات */
+async function loadProducts(){const box=$("productsList");box.textContent="در حال دریافت محصولات...";const {data:products,error}=await db.from("products").select("*").order("created_at",{ascending:false,nullsFirst:false}).order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!products?.length){box.textContent="هنوز محصولی ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("product_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=products.map(p=>{const imgs=(photos||[]).filter(x=>String(x.product_id)===String(p.id));const extras=imgs.filter(x=>!x.is_main);const brandName=cachedBrands.find(b=>String(b.id)===String(p.brand_id))?.name||p.brand||"—";const categoryName=cachedCategories.find(c=>String(c.id)===String(p.category_id))?.name||"—";return `<div class="item"><h3>${escapeHTML(p.name)}</h3>${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`:""}<p>برند: ${escapeHTML(brandName)}</p><p>دسته‌بندی: ${escapeHTML(categoryName)}</p><p>مدل: ${escapeHTML(p.model)}</p><p>قیمت پایه: ${formatPrice(p.price)}</p><p>افزایش: ${escapeHTML(p.price_increase_percent??0)}٪ | تخفیف: ${escapeHTML(p.discount_percent??0)}٪</p><p>قیمت نهایی: ${p.price_on_request?"تماس برای قیمت":formatPrice(p.final_price)}</p><p>موجودی: ${escapeHTML(stockLabel(p.stock_status))} | انتشار: ${escapeHTML(p.publication_status||"—")}</p><p class="status">${p.is_active?"فعال":"غیرفعال"}${p.is_featured?" | ویژه":""}${p.is_bestseller?" | پرفروش":""}</p><div class="images">${extras.map(x=>`<img src="${escapeHTML(x.image_url)}" alt="${escapeHTML(x.alt_text||p.name)}" loading="lazy">`).join("")}</div><div class="actions"><button data-action="edit-product" data-id="${p.id}">ویرایش</button><button class="secondary" data-action="toggle-product" data-id="${p.id}" data-active="${!p.is_active}">${p.is_active?"غیرفعال‌کردن":"فعال‌کردن"}</button><button class="danger" data-action="delete-product" data-id="${p.id}">حذف</button></div></div>`;}).join("");}
+function stockLabel(v){return ({in_stock:"موجود",out_of_stock:"ناموجود",preorder:"قابل سفارش"})[v]||v||"—";}
+function resetProductForm(){editingProduct=null;["productName","productModel","productPrice","productIncrease","productDiscount","productBrandText","productDescription","productSlug","seoTitle","seoDescription","metaKeywords","productPhotos","productReplaceImage"].forEach(id=>$(id).value="");$("productCategory").value="";$("productBrandSelect").value="";$("productIncrease").value="0";$("productDiscount").value="0";$("productStock").value="in_stock";$("publicationStatus").value="published";$("featuredOrder").value="0";$("priceOnRequest").checked=false;$("productActive").checked=true;$("productFeatured").checked=false;$("productBestseller").checked=false;$("productCurrentImage").classList.add("hidden");$("productReplaceImage").classList.add("hidden");$("productReplaceLabel").classList.add("hidden");$("productCurrentPreview").innerHTML="";currentProductPhotos=[];currentProductHasMain=false;$("productPreview").innerHTML="";revokePreview("productPreview");$("productFormTitle").textContent="افزودن محصول جدید";$("saveProductBtn").textContent="ذخیره محصول";$("cancelProductBtn").classList.add("hidden");$("calculatedPrice").textContent="قیمت نهایی: ثبت نشده";}
+async function saveProduct(){const name=$("productName").value.trim();const files=Array.from($("productPhotos").files);const replacement=$("productReplaceImage").files[0];if(!name){msg("productMessage","نام محصول را وارد کن.");return;}const base=$("productPrice").value===""?null:asNumber($("productPrice").value,-1);const increase=asNumber($("productIncrease").value,-1),discount=asNumber($("productDiscount").value,-1);if(base!==null&&base<0){msg("productMessage","قیمت پایه معتبر نیست.");return;}if(increase<0||discount<0||discount>100){msg("productMessage","درصد افزایش باید صفر یا بیشتر و تخفیف بین صفر تا ۱۰۰ باشد.");return;}try{validateFiles(files);if(replacement)validateFiles([replacement]);$("saveProductBtn").disabled=true;msg("productMessage","در حال ذخیره محصول...");const brandId=$("productBrandSelect").value||null;const selectedBrand=cachedBrands.find(x=>String(x.id)===String(brandId));const brandText=selectedBrand?.name||$("productBrandText").value.trim()||null;const active=$("productActive").checked;const chosenPublication=$("publicationStatus").value;const finalPrice=base===null?null:Math.round(base*(1+increase/100)*(1-discount/100));const slug=$("productSlug").value.trim()||slugify(name);const record={name,brand:brandText,brand_id:brandId?Number(brandId):null,category_id:$("productCategory").value?Number($("productCategory").value):null,model:$("productModel").value.trim()||null,description:$("productDescription").value.trim()||null,price:base,price_increase_percent:increase,discount_percent:discount,final_price:finalPrice,price_on_request:$("priceOnRequest").checked,stock_status:$("productStock").value,is_active:active&&chosenPublication==="published",is_featured:$("productFeatured").checked,is_bestseller:$("productBestseller").checked,featured_order:Math.max(0,Math.trunc(asNumber($("featuredOrder").value))),publication_status:chosenPublication,slug,seo_title:$("seoTitle").value.trim()||name,seo_description:$("seoDescription").value.trim()||($("productDescription").value.trim().slice(0,160)||null),meta_keywords:$("metaKeywords").value.trim()||null};let id=editingProduct;if(id){const {error}=await db.from("products").update(record).eq("id",id);if(error)throw error;}else{const {data,error}=await db.from("products").insert(record).select("id").single();if(error)throw error;id=data.id;}
+let mainUrl=null;if(replacement){mainUrl=await uploadToBucket("products",makePath("products/"+id,replacement),replacement);}let nextOrder=currentProductPhotos.reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),-1)+1;let shouldSetMain=!currentProductHasMain;if(replacement){const {error}=await db.from("product_images").update({is_main:false}).eq("product_id",id);if(error)throw error;const {error:pe}=await db.from("product_images").insert({product_id:id,image_url:mainUrl,is_main:true,sort_order:nextOrder++,alt_text:name});if(pe)throw pe;const {error:ue}=await db.from("products").update({image_url:mainUrl}).eq("id",id);if(ue)throw ue;currentProductHasMain=true;shouldSetMain=false;}for(let i=0;i<files.length;i++){const url=await uploadToBucket("products",makePath("products/"+id,files[i]),files[i]);const isMain=shouldSetMain&&i===0;if(isMain){const {error}=await db.from("product_images").update({is_main:false}).eq("product_id",id);if(error)throw error;}const {error}=await db.from("product_images").insert({product_id:id,image_url:url,is_main:isMain,sort_order:nextOrder++,alt_text:name});if(error)throw error;if(isMain){const {error:ue}=await db.from("products").update({image_url:url}).eq("id",id);if(ue)throw ue;currentProductHasMain=true;shouldSetMain=false;}}
+msg("productMessage","محصول ذخیره شد.");resetProductForm();await loadProducts();}catch(e){msg("productMessage","خطا: "+e.message);}finally{$("saveProductBtn").disabled=false;}}
+async function editProduct(id){const [{data:p,error},{data:photos,error:pe}]=await Promise.all([db.from("products").select("*").eq("id",id).single(),db.from("product_images").select("*").eq("product_id",id).order("sort_order")]);if(error)throw error;if(pe)throw pe;editingProduct=id;currentProductPhotos=photos||[];currentProductHasMain=!!p.image_url||currentProductPhotos.some(x=>x.is_main);$("productName").value=p.name||"";$("productModel").value=p.model||"";$("productBrandText").value=p.brand||"";$("productBrandSelect").value=p.brand_id?String(p.brand_id):"";$("productCategory").value=p.category_id?String(p.category_id):"";$("productPrice").value=p.price??"";$("productIncrease").value=p.price_increase_percent??0;$("productDiscount").value=p.discount_percent??0;$("productStock").value=p.stock_status||"in_stock";if(!Array.from($("productStock").options).some(o=>o.value===p.stock_status)){const o=document.createElement("option");o.value=p.stock_status;o.textContent=p.stock_status;$("productStock").appendChild(o);$("productStock").value=p.stock_status;}$("priceOnRequest").checked=!!p.price_on_request;$("productDescription").value=p.description||"";$("productActive").checked=!!p.is_active;$("productFeatured").checked=!!p.is_featured;$("productBestseller").checked=!!p.is_bestseller;$("featuredOrder").value=p.featured_order??0;$("publicationStatus").value=p.publication_status||"published";if(!Array.from($("publicationStatus").options).some(o=>o.value===p.publication_status)){const o=document.createElement("option");o.value=p.publication_status;o.textContent=p.publication_status;$("publicationStatus").appendChild(o);$("publicationStatus").value=p.publication_status;}$("productSlug").value=p.slug||"";$("seoTitle").value=p.seo_title||"";$("seoDescription").value=p.seo_description||"";$("metaKeywords").value=p.meta_keywords||"";$("productPhotos").value="";$("productReplaceImage").value="";const all=[...(p.image_url?[{image_url:p.image_url,is_main:true,alt_text:p.name}]:[]),...currentProductPhotos.filter(x=>x.image_url!==p.image_url)];$("productCurrentPreview").innerHTML=all.map(x=>`<img src="${escapeHTML(x.image_url)}" alt="${escapeHTML(x.alt_text||p.name)}">`).join("")||"عکسی ثبت نشده است.";$("productCurrentImage").classList.remove("hidden");$("productReplaceImage").classList.remove("hidden");$("productReplaceLabel").classList.remove("hidden");$("productFormTitle").textContent="ویرایش محصول";$("saveProductBtn").textContent="ذخیره تغییرات";$("cancelProductBtn").classList.remove("hidden");calcFinalPrice();window.scrollTo({top:0,behavior:"smooth"});}
+async function toggleProduct(id,active){const {error}=await db.from("products").update({is_active:active,publication_status:active?"published":"draft"}).eq("id",id);if(error)throw error;await loadProducts();}
+async function deleteProduct(id){if(!confirm("محصول حذف شود؟ اطلاعات تصاویر از جدول حذف می‌شوند اما فایل‌های Storage باقی می‌مانند."))return;const {error:pe}=await db.from("product_images").delete().eq("product_id",id);if(pe)throw new Error("خطا در حذف تصاویر محصول: "+pe.message);const {error}=await db.from("products").delete().eq("id",id);if(error)throw error;await loadProducts();}
+
+/* نمونه‌کارها */
+async function loadPortfolio(){const box=$("portfolioList");box.textContent="در حال دریافت نمونه‌کارها...";const {data:items,error}=await db.from("portfolio_items").select("*").order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!items?.length){box.textContent="هنوز نمونه‌کاری ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("portfolio_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=items.map(it=>{const imgs=(photos||[]).filter(x=>String(x.portfolio_id)===String(it.id));return `<div class="item"><h3>${escapeHTML(it.title)}</h3><p>دسته‌بندی: ${escapeHTML(it.category)}</p><p>مدل خودرو: ${escapeHTML(it.car_model)}</p><p>${escapeHTML(it.description)}</p><p class="status">${it.is_active?"نمایش در سایت":"عدم نمایش"}</p><div class="images">${it.image_url?`<img src="${escapeHTML(it.image_url)}" alt="نمونه‌کار">`:""}${imgs.filter(x=>x.image_url!==it.image_url).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر نمونه‌کار" loading="lazy">`).join("")}</div><div class="actions"><button data-action="edit-portfolio" data-id="${it.id}">ویرایش</button><button class="secondary" data-action="toggle-portfolio" data-id="${it.id}" data-active="${!it.is_active}">${it.is_active?"عدم انتشار":"انتشار"}</button><button class="danger" data-action="delete-portfolio" data-id="${it.id}">حذف</button></div></div>`;}).join("");}
+function resetPortfolioForm(){editingPortfolio=null;$("portfolioTitle").value="";$("portfolioCategory").value="نصب مانیتور";$("portfolioCarModel").value="";$("portfolioDescription").value="";$("portfolioPhotos").value="";$("portfolioPreview").innerHTML="";$("portfolioExistingPreview").innerHTML="";$("portfolioExisting").classList.add("hidden");$("portfolioActive").checked=true;currentPortfolioPhotos=[];$("portfolioFormTitle").textContent="ثبت نمونه‌کار جدید";$("savePortfolioBtn").textContent="ثبت نمونه‌کار";$("cancelPortfolioBtn").classList.add("hidden");revokePreview("portfolioPreview");}
+async function editPortfolio(id){const [{data:p,error},{data:photos,error:pe}]=await Promise.all([db.from("portfolio_items").select("*").eq("id",id).single(),db.from("portfolio_images").select("*").eq("portfolio_id",id).order("sort_order")]);if(error)throw error;if(pe)throw pe;editingPortfolio=id;currentPortfolioPhotos=photos||[];$("portfolioTitle").value=p.title||"";$("portfolioCategory").value=p.category||"سایر";$("portfolioCarModel").value=p.car_model||"";$("portfolioDescription").value=p.description||"";$("portfolioActive").checked=!!p.is_active;$("portfolioPhotos").value="";const all=[...(p.image_url?[p.image_url]:[]),...currentPortfolioPhotos.map(x=>x.image_url).filter(x=>x!==p.image_url)];$("portfolioExistingPreview").innerHTML=all.map(u=>`<img src="${escapeHTML(u)}" alt="تصویر نمونه‌کار">`).join("")||"تصویری ثبت نشده است.";$("portfolioExisting").classList.remove("hidden");$("portfolioFormTitle").textContent="ویرایش نمونه‌کار";$("savePortfolioBtn").textContent="ذخیره تغییرات";$("cancelPortfolioBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+async function savePortfolio(){const title=$("portfolioTitle").value.trim(),files=Array.from($("portfolioPhotos").files);if(!title){msg("portfolioMessage","عنوان نمونه‌کار را وارد کن.");return;}try{validateFiles(files);$("savePortfolioBtn").disabled=true;msg("portfolioMessage","در حال ذخیره نمونه‌کار...");const record={title,category:$("portfolioCategory").value,car_model:$("portfolioCarModel").value.trim()||null,description:$("portfolioDescription").value.trim()||null,is_active:$("portfolioActive").checked};let id=editingPortfolio;let mainExists=false;if(id){const {data:old,error}=await db.from("portfolio_items").select("image_url").eq("id",id).single();if(error)throw error;mainExists=!!old.image_url;const {error:ue}=await db.from("portfolio_items").update(record).eq("id",id);if(ue)throw ue;}else{const {data,error}=await db.from("portfolio_items").insert(record).select("id").single();if(error)throw error;id=data.id;}let next=(currentPortfolioPhotos.reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),-1))+1;for(let i=0;i<files.length;i++){const url=await uploadToBucket("portfolio",makePath("portfolio/"+id,files[i]),files[i]);const {error}=await db.from("portfolio_images").insert({portfolio_id:id,image_url:url,sort_order:next++});if(error)throw error;if(i===0&&!mainExists){const {error:ue}=await db.from("portfolio_items").update({image_url:url}).eq("id",id);if(ue)throw ue;mainExists=true;}}msg("portfolioMessage","نمونه‌کار ذخیره شد.");resetPortfolioForm();await loadPortfolio();}catch(e){msg("portfolioMessage","خطا: "+e.message);}finally{$("savePortfolioBtn").disabled=false;}}
+async function togglePortfolio(id,active){const {error}=await db.from("portfolio_items").update({is_active:active}).eq("id",id);if(error)throw error;await loadPortfolio();}
+async function deletePortfolio(id){if(!confirm("نمونه‌کار حذف شود؟ فایل‌های تصاویر در Storage باقی می‌مانند."))return;const {error:ie}=await db.from("portfolio_images").delete().eq("portfolio_id",id);if(ie)throw new Error("خطا در حذف اطلاعات تصاویر: "+ie.message);const {error}=await db.from("portfolio_items").delete().eq("id",id);if(error)throw error;await loadPortfolio();}
+
+/* تعمیرات */
+async function loadRepairs(){const box=$("repairsList");box.textContent="در حال دریافت تعمیرات...";const {data:items,error}=await db.from("repair_items").select("*").order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!items?.length){box.textContent="هنوز تعمیری ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("repair_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=items.map(it=>{const imgs=(photos||[]).filter(x=>String(x.repair_id)===String(it.id));const group=t=>imgs.filter(x=>x.image_type===t).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر تعمیر" loading="lazy">`).join("");return `<div class="item"><h3>${escapeHTML(it.title)}</h3><p>نوع تعمیر: ${escapeHTML(it.category)}</p><p>برند خودرو: ${escapeHTML(it.vehicle_brand)}</p><p>مدل خودرو: ${escapeHTML(it.car_model)}</p><p>${escapeHTML(it.description)}</p><p class="status">${it.is_active?"نمایش در سایت":"عدم نمایش"}</p><p>قبل از تعمیر</p><div class="images">${group("before")}</div><p>بعد از تعمیر</p><div class="images">${group("after")}</div><p>تصاویر تکمیلی</p><div class="images">${group("normal")}</div><div class="actions"><button data-action="edit-repair" data-id="${it.id}">ویرایش</button><button class="secondary" data-action="toggle-repair" data-id="${it.id}" data-active="${!it.is_active}">${it.is_active?"عدم انتشار":"انتشار"}</button><button class="danger" data-action="delete-repair" data-id="${it.id}">حذف</button></div></div>`;}).join("");}
+function resetRepairForm(){editingRepair=null;$("repairTitle").value="";$("repairCategory").value="تعمیر مانیتور";$("repairBrand").value="";$("repairModel").value="";$("repairDescription").value="";["repairBeforePhotos","repairAfterPhotos","repairNormalPhotos"].forEach(id=>$(id).value="");["repairBeforePreview","repairAfterPreview","repairNormalPreview"].forEach(id=>{revokePreview(id);$(id).innerHTML="";});$("repairExistingPreview").innerHTML="";$("repairExisting").classList.add("hidden");$("repairActive").checked=true;currentRepairPhotos=[];$("repairFormTitle").textContent="ثبت تعمیر جدید";$("saveRepairBtn").textContent="ثبت تعمیر";$("cancelRepairBtn").classList.add("hidden");}
+async function editRepair(id){const [{data:p,error},{data:photos,error:pe}]=await Promise.all([db.from("repair_items").select("*").eq("id",id).single(),db.from("repair_images").select("*").eq("repair_id",id).order("sort_order")]);if(error)throw error;if(pe)throw pe;editingRepair=id;currentRepairPhotos=photos||[];$("repairTitle").value=p.title||"";$("repairCategory").value=p.category||"تعمیر مانیتور";$("repairBrand").value=p.vehicle_brand||"";$("repairModel").value=p.car_model||"";$("repairDescription").value=p.description||"";$("repairActive").checked=!!p.is_active;["repairBeforePhotos","repairAfterPhotos","repairNormalPhotos"].forEach(x=>$(x).value="");const labels={before:"قبل از تعمیر",after:"بعد از تعمیر",normal:"تکمیلی"};$("repairExistingPreview").innerHTML=Object.entries(labels).map(([type,label])=>`<p>${label}</p><div class="images">${currentRepairPhotos.filter(x=>x.image_type===type).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="${label}">`).join("")||"<small>تصویری ثبت نشده است.</small>"}</div>`).join("");$("repairExisting").classList.remove("hidden");$("repairFormTitle").textContent="ویرایش تعمیر";$("saveRepairBtn").textContent="ذخیره تغییرات";$("cancelRepairBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+async function uploadRepairImages(repairId,files,type){let next=currentRepairPhotos.filter(x=>x.image_type===type).reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),-1)+1;for(const file of files){const url=await uploadToBucket("portfolio",makePath("repairs/"+repairId,file),file);const {error}=await db.from("repair_images").insert({repair_id:repairId,image_url:url,image_type:type,sort_order:next++});if(error)throw error;}}
+async function saveRepair(){const title=$("repairTitle").value.trim();const before=Array.from($("repairBeforePhotos").files),after=Array.from($("repairAfterPhotos").files),normal=Array.from($("repairNormalPhotos").files);if(!title){msg("repairMessage","عنوان تعمیر را وارد کن.");return;}try{validateFiles([...before,...after,...normal]);$("saveRepairBtn").disabled=true;msg("repairMessage","در حال ذخیره تعمیر...");const record={title,category:$("repairCategory").value,vehicle_brand:$("repairBrand").value.trim()||null,car_model:$("repairModel").value.trim()||null,description:$("repairDescription").value.trim()||null,is_active:$("repairActive").checked};let id=editingRepair;if(id){const {error}=await db.from("repair_items").update(record).eq("id",id);if(error)throw error;}else{const {data,error}=await db.from("repair_items").insert(record).select("id").single();if(error)throw error;id=data.id;}await uploadRepairImages(id,before,"before");await uploadRepairImages(id,after,"after");await uploadRepairImages(id,normal,"normal");msg("repairMessage","اطلاعات تعمیر ذخیره شد.");resetRepairForm();await loadRepairs();}catch(e){msg("repairMessage","خطا: "+e.message);}finally{$("saveRepairBtn").disabled=false;}}
+async function toggleRepair(id,active){const {error}=await db.from("repair_items").update({is_active:active}).eq("id",id);if(error)throw error;await loadRepairs();}
+async function deleteRepair(id){if(!confirm("این تعمیر حذف شود؟ فایل‌های تصاویر در Storage باقی می‌مانند."))return;const {error:ie}=await db.from("repair_images").delete().eq("repair_id",id);if(ie)throw new Error("خطا در حذف تصاویر تعمیر: "+ie.message);const {error}=await db.from("repair_items").delete().eq("id",id);if(error)throw error;await loadRepairs();}
+
+/* رویدادهای فرم و فهرست‌ها */
+document.addEventListener("click",async event=>{const b=event.target.closest("[data-action]");if(!b)return;const id=b.dataset.id,a=b.dataset.action;b.disabled=true;try{if(a==="edit-product")await editProduct(id);else if(a==="toggle-product")await toggleProduct(id,b.dataset.active==="true");else if(a==="delete-product")await deleteProduct(id);else if(a==="edit-portfolio")await editPortfolio(id);else if(a==="toggle-portfolio")await togglePortfolio(id,b.dataset.active==="true");else if(a==="delete-portfolio")await deletePortfolio(id);else if(a==="edit-repair")await editRepair(id);else if(a==="toggle-repair")await toggleRepair(id,b.dataset.active==="true");else if(a==="delete-repair")await deleteRepair(id);else if(a==="toggle-brand")await toggleTaxonomy("brands",id,b.dataset.active==="true");else if(a==="toggle-category")await toggleTaxonomy("categories",id,b.dataset.active==="true");}catch(e){alert("خطا: "+e.message);}finally{b.disabled=false;}});
+$("loginBtn").addEventListener("click",login);$("forgotBtn").addEventListener("click",forgotPassword);$("logoutBtn").addEventListener("click",logout);$("refreshBtn").addEventListener("click",initializeAdmin);
+$("saveProductBtn").addEventListener("click",saveProduct);$("cancelProductBtn").addEventListener("click",resetProductForm);$("savePortfolioBtn").addEventListener("click",savePortfolio);$("cancelPortfolioBtn").addEventListener("click",resetPortfolioForm);$("saveRepairBtn").addEventListener("click",saveRepair);$("cancelRepairBtn").addEventListener("click",resetRepairForm);
+$("addBrandBtn").addEventListener("click",addBrand);$("addCategoryBtn").addEventListener("click",addCategory);
+["productPrice","productIncrease","productDiscount"].forEach(id=>$(id).addEventListener("input",calcFinalPrice));
+$("productActive").addEventListener("change",()=>{if(!$('productActive').checked)$('publicationStatus').value="draft";else if($('publicationStatus').value==="draft")$('publicationStatus').value="published";});
+function bindPreview(inputId,previewId,messageId){$(inputId).addEventListener("change",()=>{try{validateFiles(Array.from($(inputId).files));showPreview(inputId,previewId);msg(messageId,"");}catch(e){msg(messageId,e.message);$(inputId).value="";$(previewId).innerHTML="";revokePreview(previewId);}});}
+bindPreview("productPhotos","productPreview","productMessage");
+bindPreview("portfolioPhotos","portfolioPreview","portfolioMessage");bindPreview("repairBeforePhotos","repairBeforePreview","repairMessage");bindPreview("repairAfterPhotos","repairAfterPreview","repairMessage");bindPreview("repairNormalPhotos","repairNormalPreview","repairMessage");
+$("productReplaceImage").addEventListener("change",()=>{const f=$("productReplaceImage").files[0];if(!f)return;try{validateFiles([f]);}catch(e){msg("productMessage",e.message);$("productReplaceImage").value="";}});
+db.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")showResetPanel();else if(event==="SIGNED_OUT"){$("adminPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");}});
 checkSession();
-
 </script>
 </body>
 </html>
