@@ -471,32 +471,28 @@ header nav a:active{
   color:#f3d88d !important;
 }
   
-/* نمایش دکمه توضیحات در یک سطر */
+/* دکمه مشاهده توضیحات - یک سطر در تمام دستگاه‌ها */
 #productsGrid .card .details-btn{
-  display:block !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
   width:100% !important;
+  min-width:0 !important;
   white-space:nowrap !important;
-  font-size:15px !important;
-  padding:11px 2px !important;
-  line-height:1.7 !important;
-}
-
-@media(max-width:520px){
-  #productsGrid .card .details-btn{
-    font-size:13px !important;
-    padding:10px 1px !important;
-  }
-}
-#productsGrid .card .details-btn{
-  display:block !important;
-  width:100% !important;
-  white-space:nowrap !important;
-  word-break:keep-all !important;
+  word-break:normal !important;
   overflow-wrap:normal !important;
   font-family:Tahoma,Arial,sans-serif !important;
   font-size:13px !important;
   padding:10px 0 !important;
   line-height:1.7 !important;
+  box-sizing:border-box !important;
+}
+
+@media(max-width:520px){
+  #productsGrid .card .details-btn{
+    font-size:12px !important;
+    padding:9px 0 !important;
+  }
 }
 </style>  
 
