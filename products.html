@@ -489,7 +489,34 @@ header nav a:active{
     font-size:13px !important;
   }
 }  
+/* یکسان‌سازی ارتفاع عنوان و جای دکمه محصولات */
 
+#productsGrid .card{
+  display:flex !important;
+  flex-direction:column !important;
+  height:100% !important;
+}
+
+#productsGrid .card h2{
+  min-height:88px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  margin:8px 0 !important;
+}
+
+#productsGrid .card .price{
+  margin-top:auto !important;
+  min-height:42px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+
+#productsGrid .card .details-btn{
+  margin-top:8px !important;
+  flex-shrink:0 !important;
+}
 </style>  
 
 <script type="application/ld+json">
