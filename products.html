@@ -466,7 +466,33 @@ header nav a:hover,
 header nav a:active{
   color:#f3d88d !important;
 }
-  
+/* دکمه مشاهده توضیحات */
+#productsGrid .card .details-btn{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  padding:0 2px !important;
+  height:42px !important;
+  font-family:Tahoma,Arial,sans-serif !important;
+  font-size:11px !important;
+  line-height:1 !important;
+  white-space:nowrap !important;
+  direction:rtl !important;
+  text-align:center !important;
+  background:linear-gradient(135deg,#302512,#181818) !important;
+  color:var(--gold2) !important;
+  border:1px solid var(--gold) !important;
+  border-radius:8px !important;
+}
+
+@media(min-width:521px){
+  #productsGrid .card .details-btn{
+    font-size:13px !important;
+  }
+}  
 
 </style>  
 
