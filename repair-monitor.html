@@ -421,38 +421,40 @@ async function showRepairs(){
         }).join("");
 const repairSlug = item.slug || `repair-${item.id}`;
       return `
-        <article class="card">
+  <article class="card">
 
-          <h3>${repairEscape(item.title)}</h3>
+    ${images.some(x=>x.image_type==="before") ? `
+      <h3>قبل از تعمیر</h3>
+      ${renderImages("before")}
+    ` : ""}
 
-          <p>${repairEscape(item.category)}</p>
+    ${images.some(x=>x.image_type==="after") ? `
+      <h3>بعد از تعمیر</h3>
+      ${renderImages("after")}
+    ` : ""}
 
-          <p>
-            ${repairEscape(item.vehicle_brand)}
-            ${repairEscape(item.car_model)}
-          </p>
+    ${images.some(x=>x.image_type==="normal") ? `
+      <h3>تصاویر تکمیلی</h3>
+      ${renderImages("normal")}
+    ` : ""}
 
-          <p>${repairEscape(item.description)}</p>
-<a class="btn alt" href="repairs/${encodeURIComponent(repairSlug)}.html">
-  مشاهده جزئیات تعمیر
-</a>
-          ${images.some(x=>x.image_type==="before") ? `
-            <h3>قبل از تعمیر</h3>
-            ${renderImages("before")}
-          ` : ""}
+    <h3>${repairEscape(item.title)}</h3>
 
-          ${images.some(x=>x.image_type==="after") ? `
-            <h3>بعد از تعمیر</h3>
-            ${renderImages("after")}
-          ` : ""}
+    <p>${repairEscape(item.category)}</p>
 
-          ${images.some(x=>x.image_type==="normal") ? `
-            <h3>تصاویر تکمیلی</h3>
-            ${renderImages("normal")}
-          ` : ""}
+    <p>
+      ${repairEscape(item.vehicle_brand)}
+      ${repairEscape(item.car_model)}
+    </p>
 
-        </article>
-      `;
+    <p>${repairEscape(item.description)}</p>
+
+    <a class="btn alt" href="repairs/${encodeURIComponent(repairSlug)}.html">
+      مشاهده جزئیات تعمیر
+    </a>
+
+  </article>
+`;
 
     }).join("");
 
