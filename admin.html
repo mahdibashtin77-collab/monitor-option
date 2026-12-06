@@ -259,9 +259,73 @@ async function loadRepairs(){const box=$("repairsList");box.textContent="در ح
 function resetRepairForm(){editingRepair=null;$("repairTitle").value="";$("repairCategory").value="تعمیر مانیتور";$("repairBrand").value="";$("repairModel").value="";$("repairDescription").value="";["repairBeforePhotos","repairAfterPhotos","repairNormalPhotos"].forEach(id=>$(id).value="");["repairBeforePreview","repairAfterPreview","repairNormalPreview"].forEach(id=>{revokePreview(id);$(id).innerHTML="";});$("repairExistingPreview").innerHTML="";$("repairExisting").classList.add("hidden");$("repairActive").checked=true;currentRepairPhotos=[];$("repairFormTitle").textContent="ثبت تعمیر جدید";$("saveRepairBtn").textContent="ثبت تعمیر";$("cancelRepairBtn").classList.add("hidden");}
 async function editRepair(id){const [{data:p,error},{data:photos,error:pe}]=await Promise.all([db.from("repair_items").select("*").eq("id",id).single(),db.from("repair_images").select("*").eq("repair_id",id).order("sort_order")]);if(error)throw error;if(pe)throw pe;editingRepair=id;currentRepairPhotos=photos||[];$("repairTitle").value=p.title||"";$("repairCategory").value=p.category||"تعمیر مانیتور";$("repairBrand").value=p.vehicle_brand||"";$("repairModel").value=p.car_model||"";$("repairDescription").value=p.description||"";$("repairActive").checked=!!p.is_active;["repairBeforePhotos","repairAfterPhotos","repairNormalPhotos"].forEach(x=>$(x).value="");const labels={before:"قبل از تعمیر",after:"بعد از تعمیر",normal:"تکمیلی"};$("repairExistingPreview").innerHTML=Object.entries(labels).map(([type,label])=>`<p>${label}</p><div class="images">${currentRepairPhotos.filter(x=>x.image_type===type).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="${label}">`).join("")||"<small>تصویری ثبت نشده است.</small>"}</div>`).join("");$("repairExisting").classList.remove("hidden");$("repairFormTitle").textContent="ویرایش تعمیر";$("saveRepairBtn").textContent="ذخیره تغییرات";$("cancelRepairBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
 async function uploadRepairImages(repairId,files,type){let next=currentRepairPhotos.filter(x=>x.image_type===type).reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),-1)+1;for(const file of files){const url=await uploadToBucket("portfolio",makePath("repairs/"+repairId,file),file);const {error}=await db.from("repair_images").insert({repair_id:repairId,image_url:url,image_type:type,sort_order:next++});if(error)throw error;}}
-async function saveRepair(){const title=$("repairTitle").value.trim();const before=Array.from($("repairBeforePhotos").files),after=Array.from($("repairAfterPhotos").files),normal=Array.from($("repairNormalPhotos").files);if(!title){msg("repairMessage","عنوان تعمیر را وارد کن.");return;}try{validateFiles([...before,...after,...normal]);$("saveRepairBtn").disabled=true;msg("repairMessage","در حال ذخیره تعمیر...");const record={title,category:$("repairCategory").value,vehicle_brand:$("repairBrand").value.trim()||null,car_model:$("repairModel").value.trim()||null,description:$("repairDescription").value.trim()||null,is_active:$("repairActive").checked};let id=editingRepair;if(id){const {error}=await db.from("repair_items").update(record).eq("id",id);if(error)throw error;}else{const {data,error}=await db.from("repair_items").insert(record).select("id").single();if(error)throw error;id=data.id;}await uploadRepairImages(id,before,"before");await uploadRepairImages(id,after,"after");await uploadRepairImages(id,normal,"normal");msg("repairMessage","اطلاعات تعمیر ذخیره شد.");resetRepairForm();await loadRepairs();}catch(e){msg("repairMessage","خطا: "+e.message);}finally{$("saveRepairBtn").disabled=false;}}
-async function toggleRepair(id,active){const {error}=await db.from("repair_items").update({is_active:active}).eq("id",id);if(error)throw error;await loadRepairs();}
-async function deleteRepair(id){if(!confirm("این تعمیر حذف شود؟ فایل‌های تصاویر در Storage باقی می‌مانند."))return;const {error:ie}=await db.from("repair_images").delete().eq("repair_id",id);if(ie)throw new Error("خطا در حذف تصاویر تعمیر: "+ie.message);const {error}=await db.from("repair_items").delete().eq("id",id);if(error)throw error;await loadRepairs();}
+ 
+async function saveRepair(){
+  const title=$("repairTitle").value.trim();
+
+  const before=Array.from($("repairBeforePhotos").files);
+  const after=Array.from($("repairAfterPhotos").files);
+  const normal=Array.from($("repairNormalPhotos").files);
+
+  if(!title){
+    msg("repairMessage","عنوان تعمیر را وارد کن.");
+    return;
+  }
+
+  try{
+    validateFiles([...before,...after,...normal]);
+
+    $("saveRepairBtn").disabled=true;
+    msg("repairMessage","در حال ذخیره تعمیر...");
+
+    const description=$("repairDescription").value.trim();
+
+    const record={
+      title,
+      category:$("repairCategory").value,
+      vehicle_brand:$("repairBrand").value.trim()||null,
+      car_model:$("repairModel").value.trim()||null,
+      description:description||null,
+
+      slug:slugify($("repairSlug").value.trim()||title),
+      seo_title:$("repairSeoTitle").value.trim()||title,
+      seo_description:$("repairSeoDescription").value.trim()||
+        description.slice(0,160)||null,
+      meta_keywords:$("repairMetaKeywords").value.trim()||null,
+
+      is_active:$("repairActive").checked
+    };
+
+    let id=editingRepair;
+
+    if(id){
+      const {error}=await db.from("repair_items")
+        .update(record).eq("id",id);
+
+      if(error) throw error;
+    }else{
+      const {data,error}=await db.from("repair_items")
+        .insert(record).select("id").single();
+
+      if(error) throw error;
+      id=data.id;
+    }
+
+    await uploadRepairImages(id,before,"before");
+    await uploadRepairImages(id,after,"after");
+    await uploadRepairImages(id,normal,"normal");
+
+    msg("repairMessage","اطلاعات تعمیر و سئو ذخیره شد.");
+
+    resetRepairForm();
+    await loadRepairs();
+
+  }catch(e){
+    msg("repairMessage","خطا: "+e.message);
+  }finally{
+    $("saveRepairBtn").disabled=false;
+  }
+}
 
 /* رویدادهای فرم و فهرست‌ها */
 document.addEventListener("click",async event=>{const b=event.target.closest("[data-action]");if(!b)return;const id=b.dataset.id,a=b.dataset.action;b.disabled=true;try{if(a==="edit-product")await editProduct(id);else if(a==="toggle-product")await toggleProduct(id,b.dataset.active==="true");else if(a==="delete-product")await deleteProduct(id);else if(a==="edit-portfolio")await editPortfolio(id);else if(a==="toggle-portfolio")await togglePortfolio(id,b.dataset.active==="true");else if(a==="delete-portfolio")await deletePortfolio(id);else if(a==="edit-repair")await editRepair(id);else if(a==="toggle-repair")await toggleRepair(id,b.dataset.active==="true");else if(a==="delete-repair")await deleteRepair(id);else if(a==="toggle-brand")await toggleTaxonomy("brands",id,b.dataset.active==="true");else if(a==="toggle-category")await toggleTaxonomy("categories",id,b.dataset.active==="true");}catch(e){alert("خطا: "+e.message);}finally{b.disabled=false;}});
