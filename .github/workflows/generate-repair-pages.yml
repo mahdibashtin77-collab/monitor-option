@@ -238,7 +238,38 @@ jobs:
             previousManifest,
             JSON.stringify(generatedFiles, null, 2) + "\n"
           );
+          // Update sitemap with all generated repair pages
+          const sitemapPath = "sitemap.xml";
 
+          if (!fs.existsSync(sitemapPath)) {
+            throw new Error("sitemap.xml not found.");
+          }
+
+          let sitemap = fs.readFileSync(sitemapPath, "utf8");
+
+          // Remove previously generated repair URLs
+          sitemap = sitemap.replace(
+            /<url>\s*<loc>https:\/\/monitoroption\.ir\/repairs\/[^<]*<\/loc>[\s\S]*?<\/url>/g,
+            ""
+          );
+
+          // Add current repair pages
+          const repairUrls = generatedFiles.map(file => {
+            const fileName = path.basename(file);
+
+            return `  <url>
+              <loc>https://monitoroption.ir/repairs/${encodeURIComponent(fileName)}</loc>
+            </url>`;
+          }).join("\n");
+
+          sitemap = sitemap.replace(
+            "</urlset>",
+            `${repairUrls}\n</urlset>`
+          );
+
+          fs.writeFileSync(sitemapPath, sitemap, "utf8");
+
+          console.log("Sitemap updated successfully.");
           console.log(`Generated ${generatedFiles.length} repair pages.`);
           EOF
 
