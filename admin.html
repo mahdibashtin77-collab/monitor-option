@@ -393,7 +393,25 @@ async function saveRepair(){
     $("saveRepairBtn").disabled=false;
   }
 }
+function resetPortfolioForm(){
+  editingPortfolio=null;
 
+  $("portfolioTitle").value="";
+  $("portfolioCategory").value="نصب مانیتور";
+  $("portfolioCarModel").value="";
+  $("portfolioDescription").value="";
+  $("portfolioPhotos").value="";
+  $("portfolioPreview").innerHTML="";
+  $("portfolioExistingPreview").innerHTML="";
+  $("portfolioExisting").classList.add("hidden");
+  $("portfolioActive").checked=true;
+
+  currentPortfolioPhotos=[];
+
+  $("portfolioFormTitle").textContent="ثبت نمونه‌کار جدید";
+  $("savePortfolioBtn").textContent="ثبت نمونه‌کار";
+  $("cancelPortfolioBtn").classList.add("hidden");
+    }
 /* رویدادهای فرم و فهرست‌ها */
 document.addEventListener("click",async event=>{const b=event.target.closest("[data-action]");if(!b)return;const id=b.dataset.id,a=b.dataset.action;b.disabled=true;try{if(a==="edit-product")await editProduct(id);else if(a==="toggle-product")await toggleProduct(id,b.dataset.active==="true");else if(a==="delete-product")await deleteProduct(id);else if(a==="edit-portfolio")await editPortfolio(id);else if(a==="toggle-portfolio")await togglePortfolio(id,b.dataset.active==="true");else if(a==="delete-portfolio")await deletePortfolio(id);else if(a==="edit-repair")await editRepair(id);else if(a==="toggle-repair")await toggleRepair(id,b.dataset.active==="true");else if(a==="delete-repair")await deleteRepair(id);else if(a==="toggle-brand")await toggleTaxonomy("brands",id,b.dataset.active==="true");else if(a==="toggle-category")await toggleTaxonomy("categories",id,b.dataset.active==="true");}catch(e){alert("خطا: "+e.message);}finally{b.disabled=false;}});
   $("productSearch").addEventListener("input",()=>{
