@@ -341,7 +341,9 @@ async function showRepairs(){
           </p>
 
           <p>${repairEscape(item.description)}</p>
-
+<a class="btn alt" href="repairs/${encodeURIComponent(item.slug)}.html">
+  مشاهده جزئیات تعمیر
+</a>
           ${images.some(x=>x.image_type==="before") ? `
             <h3>قبل از تعمیر</h3>
             ${renderImages("before")}
