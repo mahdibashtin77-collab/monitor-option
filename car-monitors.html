@@ -416,8 +416,7 @@ async function loadPublicProducts() {
       .select("id,name,brand,model,description,price,image_url,is_active")
       .eq("is_active", true)
       .order("id", { ascending: false })
-      .range(currentOffset, currentOffset + PAGE_SIZE);
-
+      .range(currentOffset, currentOffset + PAGE_SIZE - 1)
     if (error) throw error;
 
     if (!products || products.length === 0) {
