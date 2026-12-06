@@ -341,7 +341,7 @@ const repairSlug = item.slug || `repair-${item.id}`;
           </p>
 
           <p>${repairEscape(item.description)}</p>
-<a class="btn alt" href="repairs/${encodeURIComponent(item.slug)}.html">
+<a class="btn alt" href="repairs/${encodeURIComponent(repairSlug)}.html">
   مشاهده جزئیات تعمیر
 </a>
           ${images.some(x=>x.image_type==="before") ? `
