@@ -155,6 +155,25 @@ placeholder="جست‌وجو بر اساس نام، برند یا مدل خود�
       <select id="repairCategory"><option value="تعمیر مانیتور">تعمیر مانیتور</option><option value="تعمیر سیستم صوتی">تعمیر سیستم صوتی</option><option value="تعمیر آمپلی‌فایر">تعمیر آمپلی‌فایر</option><option value="تعمیر ساب‌ووفر">تعمیر ساب‌ووفر</option><option value="تعمیر دوربین">تعمیر دوربین</option><option value="سایر">سایر</option></select>
       <div class="grid"><div><label>برند خودرو</label><input id="repairBrand" placeholder="مثلاً چری"></div><div><label>مدل خودرو</label><input id="repairModel" placeholder="مثلاً تیگو ۷"></div></div>
       <label>توضیحات تعمیر</label><textarea id="repairDescription" rows="4"></textarea>
+<hr>
+<h3>اطلاعات سئو تعمیر</h3>
+
+<label>آدرس اختصاصی (Slug)</label>
+<input id="repairSlug" placeholder="مثلاً azera-sonata-subwoofer-repair">
+
+<label>عنوان سئو</label>
+<input id="repairSeoTitle" maxlength="250"
+placeholder="عنوان مناسب برای نتایج گوگل">
+
+<label>توضیحات سئو</label>
+<textarea id="repairSeoDescription" rows="3" maxlength="500"
+placeholder="توضیحات صفحه تعمیر برای گوگل"></textarea>
+
+<label>کلمات کلیدی</label>
+<input id="repairMetaKeywords"
+placeholder="با ویرگول جدا کنید">
+<hr>
+
       <div id="repairExisting" class="hidden"><p>تصاویر ثبت‌شده</p><div id="repairExistingPreview"></div></div>
       <hr><h3>تصاویر تعمیر</h3>
       <label>تصاویر قبل از تعمیر</label><input id="repairBeforePhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div id="repairBeforePreview" class="preview"></div>
