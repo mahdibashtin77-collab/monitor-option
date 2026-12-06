@@ -33,8 +33,23 @@ header{background:radial-gradient(ellipse at 50% 0%,#493715 0,#171208 38%,#09090
 .top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;flex-wrap:wrap}
 .brand{font-weight:900;color:var(--gold);letter-spacing:1px;direction:ltr}
 .links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.links a{padding:7px 10px;border-radius:7px;color:#eee2c9;font-size:14px}
-.links a:hover{background:#ffffff12;color:var(--gold2)}
+.links a{
+  padding:9px 15px;
+  border:1px solid #FFA62B;
+  border-radius:9px;
+  color:#FFFFFF;
+  font-size:14px;
+  font-weight:bold;
+  background:#292929;
+  text-decoration:none;
+  transition:all .2s ease;
+}
+
+.links a:hover{
+  background:#FFA62B;
+  color:#171717;
+  border-color:#FFC857;
+}
 .banner{display:block;width:min(720px,100%);height:auto;margin:10px auto 20px}
 .hero{
   text-align:center;
