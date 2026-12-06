@@ -248,8 +248,41 @@ async function deleteProduct(id){if(!confirm("محصول حذف شود؟ اطل�
 
 /* نمونه‌کارها */
 async function loadPortfolio(){const box=$("portfolioList");box.textContent="در حال دریافت نمونه‌کارها...";const {data:items,error}=await db.from("portfolio_items").select("*").order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!items?.length){box.textContent="هنوز نمونه‌کاری ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("portfolio_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=items.map(it=>{const imgs=(photos||[]).filter(x=>String(x.portfolio_id)===String(it.id));return `<div class="item"><h3>${escapeHTML(it.title)}</h3><p>دسته‌بندی: ${escapeHTML(it.category)}</p><p>مدل خودرو: ${escapeHTML(it.car_model)}</p><p>${escapeHTML(it.description)}</p><p class="status">${it.is_active?"نمایش در سایت":"عدم نمایش"}</p><div class="images">${it.image_url?`<img src="${escapeHTML(it.image_url)}" alt="نمونه‌کار">`:""}${imgs.filter(x=>x.image_url!==it.image_url).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر نمونه‌کار" loading="lazy">`).join("")}</div><div class="actions"><button data-action="edit-portfolio" data-id="${it.id}">ویرایش</button><button class="secondary" data-action="toggle-portfolio" data-id="${it.id}" data-active="${!it.is_active}">${it.is_active?"عدم انتشار":"انتشار"}</button><button class="danger" data-action="delete-portfolio" data-id="${it.id}">حذف</button></div></div>`;}).join("");}
-function resetPortfolioForm(){editingPortfolio=null;$("portfolioTitle").value="";$("portfolioCategory").value="نصب مانیتور";$("portfolioCarModel").value="";$("portfolioDescription").value="";$("portfolioPhotos").value="";$("portfolioPreview").innerHTML="";$("portfolioExistingPreview").innerHTML="";$("portfolioExisting").classList.add("hidden");$("portfolioActive").checked=true;currentPortfolioPhotos=[];$("portfolioFormTitle").textContent="ثبت نمونه‌کار جدید";$("savePortfolioBtn").textContent="ثبت نمونه‌کار";$("cancelPortfolioBtn").classList.add("hidden");revokePreview("portfolioPreview");}
-async function editPortfolio(id){const [{data:p,error},{data:photos,error:pe}]=await Promise.all([db.from("portfolio_items").select("*").eq("id",id).single(),db.from("portfolio_images").select("*").eq("portfolio_id",id).order("sort_order")]);if(error)throw error;if(pe)throw pe;editingPortfolio=id;currentPortfolioPhotos=photos||[];$("portfolioTitle").value=p.title||"";$("portfolioCategory").value=p.category||"سایر";$("portfolioCarModel").value=p.car_model||"";$("portfolioDescription").value=p.description||"";$("portfolioActive").checked=!!p.is_active;$("portfolioPhotos").value="";const all=[...(p.image_url?[p.image_url]:[]),...currentPortfolioPhotos.map(x=>x.image_url).filter(x=>x!==p.image_url)];$("portfolioExistingPreview").innerHTML=all.map(u=>`<img src="${escapeHTML(u)}" alt="تصویر نمونه‌کار">`).join("")||"تصویری ثبت نشده است.";$("portfolioExisting").classList.remove("hidden");$("portfolioFormTitle").textContent="ویرایش نمونه‌کار";$("savePortfolioBtn").textContent="ذخیره تغییرات";$("cancelPortfolioBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+ 
+function resetRepairForm(){
+  editingRepair=null;
+
+  $("repairTitle").value="";
+  $("repairCategory").value="تعمیر مانیتور";
+  $("repairBrand").value="";
+  $("repairModel").value="";
+  $("repairDescription").value="";
+
+  $("repairSlug").value="";
+  $("repairSeoTitle").value="";
+  $("repairSeoDescription").value="";
+  $("repairMetaKeywords").value="";
+
+  ["repairBeforePhotos","repairAfterPhotos","repairNormalPhotos"]
+    .forEach(id=>$(id).value="");
+
+  ["repairBeforePreview","repairAfterPreview","repairNormalPreview"]
+    .forEach(id=>{
+      revokePreview(id);
+      $(id).innerHTML="";
+    });
+
+  $("repairExistingPreview").innerHTML="";
+  $("repairExisting").classList.add("hidden");
+  $("repairActive").checked=true;
+
+  currentRepairPhotos=[];
+
+  $("repairFormTitle").textContent="ثبت تعمیر جدید";
+  $("saveRepairBtn").textContent="ثبت تعمیر";
+  $("cancelRepairBtn").classList.add("hidden");
+}
+
 async function savePortfolio(){const title=$("portfolioTitle").value.trim(),files=Array.from($("portfolioPhotos").files);if(!title){msg("portfolioMessage","عنوان نمونه‌کار را وارد کن.");return;}try{validateFiles(files);$("savePortfolioBtn").disabled=true;msg("portfolioMessage","در حال ذخیره نمونه‌کار...");const record={title,category:$("portfolioCategory").value,car_model:$("portfolioCarModel").value.trim()||null,description:$("portfolioDescription").value.trim()||null,is_active:$("portfolioActive").checked};let id=editingPortfolio;let mainExists=false;if(id){const {data:old,error}=await db.from("portfolio_items").select("image_url").eq("id",id).single();if(error)throw error;mainExists=!!old.image_url;const {error:ue}=await db.from("portfolio_items").update(record).eq("id",id);if(ue)throw ue;}else{const {data,error}=await db.from("portfolio_items").insert(record).select("id").single();if(error)throw error;id=data.id;}let next=(currentPortfolioPhotos.reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),-1))+1;for(let i=0;i<files.length;i++){const url=await uploadToBucket("portfolio",makePath("portfolio/"+id,files[i]),files[i]);const {error}=await db.from("portfolio_images").insert({portfolio_id:id,image_url:url,sort_order:next++});if(error)throw error;if(i===0&&!mainExists){const {error:ue}=await db.from("portfolio_items").update({image_url:url}).eq("id",id);if(ue)throw ue;mainExists=true;}}msg("portfolioMessage","نمونه‌کار ذخیره شد.");resetPortfolioForm();await loadPortfolio();}catch(e){msg("portfolioMessage","خطا: "+e.message);}finally{$("savePortfolioBtn").disabled=false;}}
 async function togglePortfolio(id,active){const {error}=await db.from("portfolio_items").update({is_active:active}).eq("id",id);if(error)throw error;await loadPortfolio();}
 async function deletePortfolio(id){if(!confirm("نمونه‌کار حذف شود؟ فایل‌های تصاویر در Storage باقی می‌مانند."))return;const {error:ie}=await db.from("portfolio_images").delete().eq("portfolio_id",id);if(ie)throw new Error("خطا در حذف اطلاعات تصاویر: "+ie.message);const {error}=await db.from("portfolio_items").delete().eq("id",id);if(error)throw error;await loadPortfolio();}
