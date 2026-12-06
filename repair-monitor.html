@@ -327,7 +327,7 @@ async function showRepairs(){
             >
           `;
         }).join("");
-
+const repairSlug = item.slug || `repair-${item.id}`;
       return `
         <article class="card">
 
