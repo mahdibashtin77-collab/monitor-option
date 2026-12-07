@@ -1,1 +1,380 @@
 
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>جزئیات تعمیر | مانیتور آپشن</title>
+<meta name="description" content="مشاهده جزئیات خدمات تعمیر مانیتور و سیستم صوتی خودرو با مانیتور آپشن.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#171717">
+
+<link id="canonical" rel="canonical" href="https://monitoroption.ir/repairs/detail.html">
+
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:site_name" content="مانیتور آپشن">
+<meta property="og:title" content="جزئیات تعمیر | مانیتور آپشن">
+<meta property="og:description" content="مشاهده جزئیات تعمیرات خودرو">
+
+<style>
+:root{
+  --orange:#FFA62B;
+  --orange2:#FFC857;
+  --bg:#171717;
+  --panel:#292929;
+  --muted:#D0D0D0;
+  --line:#49351F;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:#f8f5ed;
+  font-family:Tahoma,Arial,sans-serif;
+  line-height:2;
+}
+
+a{color:inherit;text-decoration:none}
+
+header{
+  background:radial-gradient(
+    ellipse at 50% 0%,
+    #292929 0,
+    #202020 38%,
+    #171717 78%
+  );
+  border-bottom:1px solid var(--orange);
+  padding:18px 15px;
+  text-align:center;
+}
+
+header a{
+  color:var(--orange2);
+  font-size:22px;
+  font-weight:bold;
+}
+
+main{
+  width:min(950px,92%);
+  margin:28px auto;
+}
+
+h1,h2{
+  color:var(--orange2);
+}
+
+h1{
+  font-size:clamp(23px,4vw,32px);
+  line-height:1.7;
+}
+
+h2{
+  font-size:20px;
+  margin-top:28px;
+}
+
+.details{
+  background:var(--panel);
+  border:1px solid var(--orange);
+  border-radius:14px;
+  padding:18px;
+}
+
+.details p{
+  margin:8px 0;
+}
+
+.description{
+  color:var(--muted);
+}
+
+.photo-section{
+  margin-top:28px;
+}
+
+.photos{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:14px;
+}
+
+.photos img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:380px;
+  object-fit:contain;
+  background:#111;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+
+.contact{
+  display:inline-block;
+  margin:6px 4px;
+  padding:10px 18px;
+  background:var(--orange);
+  color:#171717;
+  border-radius:9px;
+  font-weight:bold;
+}
+
+.contact:hover{
+  background:var(--orange2);
+}
+
+.muted{
+  color:var(--muted);
+}
+
+footer{
+  text-align:center;
+  padding:25px 15px;
+  color:#aaa;
+  border-top:1px solid var(--line);
+  margin-top:35px;
+}
+
+.loading{
+  text-align:center;
+  padding:35px 10px;
+  color:var(--orange2);
+}
+
+.floating-contact{
+  position:fixed;
+  bottom:20px;
+  left:20px;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+}
+
+.floating-contact span{
+  color:var(--orange2);
+  font-size:12px;
+  font-weight:bold;
+}
+
+.floating-contact a{
+  background:var(--orange);
+  color:#171717;
+  padding:11px 18px;
+  border-radius:50px;
+  font-size:14px;
+  font-weight:bold;
+  box-shadow:0 4px 15px #0008;
+}
+
+@media(max-width:600px){
+  main{margin:20px auto}
+  .details{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="https://monitoroption.ir/">مانیتور آپشن</a>
+</header>
+
+<main>
+  <article id="repairContent">
+    <div class="loading">در حال دریافت اطلاعات تعمیر...</div>
+  </article>
+</main>
+
+<footer>
+  مانیتور آپشن | خدمات نصب و تعمیر تجهیزات خودرو
+  <br>
+  مسئول فروش: مهدی باشتین
+</footer>
+
+<div class="floating-contact">
+  <span>مسئول فروش: مهدی باشتین</span>
+  <a href="tel:09398789167">☎ تماس با ما</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const repairDB = window.supabase.createClient(
+  "https://gjyfiznrvxizpoedfceu.supabase.co",
+  "sb_publishable_HiXEKqyBxqCgTqH-1Z_q9Q_SeiP41f9"
+);
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function safeImageURL(value){
+  try{
+    const url = new URL(value);
+    if(url.protocol === "https:" || url.protocol === "http:"){
+      return url.href;
+    }
+  }catch(e){}
+  return "";
+}
+
+function renderPhotos(photos,type,title){
+  const selected = photos.filter(
+    photo => photo.image_type === type
+  );
+
+  if(!selected.length) return "";
+
+  const images = selected.map((photo,index)=>{
+    const url = safeImageURL(photo.image_url);
+    if(!url) return "";
+
+    return `
+      <img
+        src="${escapeHTML(url)}"
+        alt="${escapeHTML(title)} - ${index+1}"
+        loading="lazy"
+      >
+    `;
+  }).join("");
+
+  if(!images) return "";
+
+  const headings = {
+    before:"تصاویر قبل از تعمیر",
+    after:"تصاویر بعد از تعمیر",
+    normal:"تصاویر تکمیلی"
+  };
+
+  return `
+    <section class="photo-section">
+      <h2>${headings[type]}</h2>
+      <div class="photos">${images}</div>
+    </section>
+  `;
+}
+
+async function loadRepair(){
+
+  const box = document.getElementById("repairContent");
+
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("slug");
+
+  if(!slug){
+    box.innerHTML = '<p class="muted">شناسه تعمیر مشخص نشده است.</p>';
+    return;
+  }
+
+  try{
+
+    const {data:item,error} = await repairDB
+      .from("repair_items")
+      .select("*")
+      .eq("slug",slug)
+      .eq("is_active",true)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(!item){
+      box.innerHTML = '<p class="muted">تعمیر موردنظر پیدا نشد یا منتشر نشده است.</p>';
+      return;
+    }
+
+    const {data:photos,error:photoError} = await repairDB
+      .from("repair_images")
+      .select("*")
+      .eq("repair_id",item.id)
+      .order("sort_order",{ascending:true});
+
+    if(photoError) throw photoError;
+
+    const title = item.seo_title || item.title || "جزئیات تعمیر";
+    const description = item.seo_description ||
+      item.description ||
+      "جزئیات خدمات تعمیر خودرو در مانیتور آپشن.";
+
+    document.title = title + " | مانیتور آپشن";
+
+    const metaDescription = document.querySelector(
+      'meta[name="description"]'
+    );
+    metaDescription.content = description;
+
+    document.getElementById("canonical").href =
+      "https://monitoroption.ir/repairs/detail.html?slug=" +
+      encodeURIComponent(item.slug);
+
+    document.querySelector('meta[property="og:title"]').content =
+      document.title;
+
+    document.querySelector('meta[property="og:description"]').content =
+      description;
+
+    const photoList = photos || [];
+
+    box.innerHTML = `
+      <h1>${escapeHTML(item.title)}</h1>
+
+      <div class="details">
+        <p><strong>نوع تعمیر:</strong> ${escapeHTML(item.category)}</p>
+
+        <p><strong>برند خودرو:</strong> ${escapeHTML(item.vehicle_brand)}</p>
+
+        <p><strong>مدل خودرو:</strong> ${escapeHTML(item.car_model)}</p>
+
+        <div class="description">
+          ${escapeHTML(item.description).replace(/\n/g,"<br>")}
+        </div>
+      </div>
+
+      ${renderPhotos(photoList,"before",item.title)}
+      ${renderPhotos(photoList,"after",item.title)}
+      ${renderPhotos(photoList,"normal",item.title)}
+
+      <section class="photo-section">
+        <h2>ارتباط با مانیتور آپشن</h2>
+        <p class="muted">
+          برای هماهنگی خدمات و دریافت اطلاعات بیشتر تماس بگیرید.
+        </p>
+
+        <a class="contact" href="tel:09398789167">
+          تماس با مهدی باشتین
+        </a>
+
+        <a class="contact"
+           href="https://www.instagram.com/monitor_option/"
+           target="_blank"
+           rel="noopener">
+          اینستاگرام مانیتور آپشن
+        </a>
+      </section>
+    `;
+
+  }catch(error){
+
+    console.error("Repair detail error:",error);
+
+    box.innerHTML =
+      '<p class="muted">دریافت اطلاعات تعمیر با خطا مواجه شد. لطفاً بعداً دوباره تلاش کنید.</p>';
+  }
+}
+
+loadRepair();
+</script>
+
+</body>
+</html>
