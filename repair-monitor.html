@@ -434,6 +434,8 @@ async function showRepairs(){
           `;
         }).join("");
 
+      const repairSlug = item.slug || `repair-${item.id}`;
+
       return `
   <article class="card">
 
@@ -463,7 +465,10 @@ async function showRepairs(){
 
     <p>${repairEscape(item.description)}</p>
 
-    
+    <a class="btn alt"
+       href="repairs/${encodeURIComponent(repairSlug)}.html">
+       مشاهده جزئیات تعمیر
+    </a>
 
   </article>
 `;
@@ -478,7 +483,9 @@ async function showRepairs(){
       '<p class="muted">دریافت نمونه‌کارها با خطا مواجه شد. لطفاً بعداً دوباره تلاش کنید.</p>';
 
   }
-}
+
+
+showRepairs();
 
 showRepairs();
 </script>
