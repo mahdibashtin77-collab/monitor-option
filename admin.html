@@ -190,9 +190,20 @@ placeholder="با ویرگول جدا کنید">
       <label>تصاویر عادی یا تکمیلی</label><input id="repairNormalPhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple><div id="repairNormalPreview" class="preview"></div>
       <small>حداکثر حجم هر عکس ۱۰ مگابایت است. تصاویر تازه به تصاویر قبلی اضافه می‌شوند.</small>
       <label><input id="repairActive" type="checkbox" checked> نمایش تعمیر در سایت</label>
-    <button type="button" id="saveRepairBtn">ثبت تعمیر</button>
-      <p id="repairMessage" class="message"></p>
-    </div>
+    <div class="actions">
+  <button type="button" id="saveRepairBtn">
+    ثبت تعمیر
+  </button>
+
+  <button
+    type="button"
+    id="cancelRepairBtn"
+    class="secondary hidden">
+    لغو ویرایش
+  </button>
+</div>
+
+<p id="repairMessage" class="message"></p>
     <div class="panel"><h3>فهرست تعمیرات</h3><div id="repairsList">در حال دریافت...</div></div>
   </section>
 </div>
