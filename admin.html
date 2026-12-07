@@ -298,6 +298,19 @@ async function deletePortfolio(id){if(!confirm("نمونه‌کار حذف شو�
 
 /* تعمیرات */
 async function loadRepairs(){const box=$("repairsList");box.textContent="در حال دریافت تعمیرات...";const {data:items,error}=await db.from("repair_items").select("*").order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!items?.length){box.textContent="هنوز تعمیری ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("repair_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=items.map(it=>{const imgs=(photos||[]).filter(x=>String(x.repair_id)===String(it.id));const group=t=>imgs.filter(x=>x.image_type===t).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر تعمیر" loading="lazy">`).join("");return `<div class="item"><h3>${escapeHTML(it.title)}</h3><p>نوع تعمیر: ${escapeHTML(it.category)}</p><p>برند خودرو: ${escapeHTML(it.vehicle_brand)}</p><p>مدل خودرو: ${escapeHTML(it.car_model)}</p><p>${escapeHTML(it.description)}</p><p class="status">${it.is_active?"نمایش در سایت":"عدم نمایش"}</p><p>قبل از تعمیر</p><div class="images">${group("before")}</div><p>بعد از تعمیر</p><div class="images">${group("after")}</div><p>تصاویر تکمیلی</p><div class="images">${group("normal")}</div><div class="actions"><button data-action="edit-repair" data-id="${it.id}">ویرایش</button><button class="secondary" data-action="toggle-repair" data-id="${it.id}" data-active="${!it.is_active}">${it.is_active?"عدم انتشار":"انتشار"}</button><button class="danger" data-action="delete-repair" data-id="${it.id}">حذف</button></div></div>`;}).join("");}
+  async function toggleRepair(id, active) {
+  const { error } = await db
+    .from("repair_items")
+    .update({ is_active: active })
+    .eq("id", id);
+
+  if (error) {
+    alert("خطا در تغییر وضعیت: " + error.message);
+    return;
+  }
+
+  await loadRepairs();
+  }
 async function editRepair(id){const [{data:p,error},{data:photos,error:pe}]=await Promise.all([db.from("repair_items").select("*").eq("id",id).single(),db.from("repair_images").select("*").eq("repair_id",id).order("sort_order")]);if(error)throw error;if(pe)throw pe;editingRepair=id;currentRepairPhotos=photos||[];$("repairTitle").value=p.title||"";$("repairCategory").value=p.category||"تعمیر مانیتور";$("repairBrand").value=p.vehicle_brand||"";$("repairModel").value=p.car_model||"";$("repairDescription").value=p.description||"";
 
 $("repairSlug").value=p.slug||"";
