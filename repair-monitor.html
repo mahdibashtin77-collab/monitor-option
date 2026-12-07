@@ -470,10 +470,10 @@ async function showRepairs(){
 
     <p>${repairEscape(item.description)}</p>
 
-    <a class="btn alt"
-       href="repairs/${encodeURIComponent(repairSlug)}.html">
-       مشاهده جزئیات تعمیر
-    </a>
+  <a class="btn alt"
+   href="repairs/detail.html?slug=${encodeURIComponent(repairSlug)}">
+   مشاهده جزئیات تعمیر
+</a> 
 
   </article>
 `;
