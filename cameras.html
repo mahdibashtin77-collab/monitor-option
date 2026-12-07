@@ -27,28 +27,39 @@ body{
 }
 
 nav{
-  text-align:center;
-  padding:12px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  padding:12px 10px 25px;
   background:#1b1b1b;
 }
 
 nav a{
-  display:inline-block;
-  color:#FFA62B;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:#FFC857;
   text-decoration:none;
-  margin:4px 3px;
-  padding:7px 12px;
-  border:1px solid #FFA62B;
-  border-radius:8px;
-  font-size:14px;
+  margin:0;
+  padding:14px 18px;
+  border:1.5px solid #FFA62B;
+  border-radius:12px;
+  background:#242424;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.5;
 }
 
+nav a:hover{
+  color:#FFC857;
+  background:#303030;
+}
 
-nav a:hover,
 footer a:hover{
   color:#FFC857;
 }
-
 .container{
   max-width:1100px;
   margin:auto;
