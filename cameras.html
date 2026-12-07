@@ -11,6 +11,7 @@
 <link rel="canonical" href="https://monitoroption.ir/cameras.html">
 
 <style>
+
 *{box-sizing:border-box}
 
 html{
@@ -29,13 +30,19 @@ nav{
   text-align:center;
   padding:12px;
   background:#1b1b1b;
+  border-bottom:1px solid #FFA62B;
 }
 
 nav a{
-  color:#d6ad55;
+  color:#FFA62B;
   text-decoration:none;
   margin:0 9px;
   font-size:14px;
+}
+
+nav a:hover,
+footer a:hover{
+  color:#FFC857;
 }
 
 .container{
@@ -45,7 +52,7 @@ nav a{
 }
 
 h1,h2{
-  color:#d6ad55;
+  color:#FFA62B;
 }
 
 h1{
@@ -55,7 +62,7 @@ h1{
 
 .section-title{
   margin-top:35px;
-  border-bottom:1px solid #8e6d32;
+  border-bottom:1px solid #FFA62B;
   padding-bottom:8px;
   scroll-margin-top:15px;
 }
@@ -68,10 +75,16 @@ h1{
 
 .card{
   background:#1d1d1d;
-  border:1px solid #b18a3b;
+  border:1px solid #FFA62B;
   border-radius:12px;
   padding:12px;
   text-align:center;
+  transition:border-color .2s,transform .2s;
+}
+
+.card:hover{
+  border-color:#FFC857;
+  transform:translateY(-3px);
 }
 
 .card img{
@@ -93,6 +106,7 @@ h1{
 .description{
   color:#ddd;
   background:#1b1b1b;
+  border:1px solid #333;
   border-radius:10px;
   padding:15px;
   margin-top:15px;
@@ -115,7 +129,7 @@ h1{
 .camera-cover-grid a{
   display:block;
   overflow:hidden;
-  border:1px solid #b18a3b;
+  border:1px solid #FFA62B;
   border-radius:12px;
   background:#1b1b1b;
 }
@@ -135,7 +149,7 @@ footer{
 }
 
 footer a{
-  color:#d6ad55;
+  color:#FFA62B;
   text-decoration:none;
 }
 
@@ -145,7 +159,7 @@ footer a{
   right:12px;
   z-index:99999;
   background:#1d1d1d;
-  border:1px solid #d6ad55;
+  border:1px solid #FFA62B;
   border-radius:12px;
   padding:10px 16px;
   text-align:center;
@@ -158,7 +172,7 @@ footer a{
 }
 
 .floating-contact a{
-  color:#d6ad55;
+  color:#FFA62B;
   text-decoration:none;
   font-weight:bold;
 }
@@ -173,6 +187,7 @@ footer a{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
+
 </style>
 </head>
 
