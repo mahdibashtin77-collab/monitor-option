@@ -495,6 +495,168 @@ function resetProductForm(){editingProduct=null;["productName","productModel","p
 async function saveProduct(){const name=$("productName").value.trim();const files=Array.from($("productPhotos").files);const replacement=$("productReplaceImage").files[0];if(!name){msg("productMessage","نام محصول را وارد کن.");return;}const base=$("productPrice").value===""?null:asNumber($("productPrice").value,-1);const increase=asNumber($("productIncrease").value,-1),discount=asNumber($("productDiscount").value,-1);if(base!==null&&base<0){msg("productMessage","قیمت پایه معتبر نیست.");return;}if(increase<0||discount<0||discount>100){msg("productMessage","درصد افزایش باید صفر یا بیشتر و تخفیف بین صفر تا ۱۰۰ باشد.");return;}try{validateFiles(files);if(replacement)validateFiles([replacement]);$("saveProductBtn").disabled=true;msg("productMessage","در حال ذخیره محصول...");const brandId=$("productBrandSelect").value||null;const selectedBrand=cachedBrands.find(x=>String(x.id)===String(brandId));const brandText=selectedBrand?.name||$("productBrandText").value.trim()||null;const active=$("productActive").checked;const chosenPublication=$("publicationStatus").value;const slug=$("productSlug").value.trim()||slugify(name);const record={name,brand:brandText,brand_id:brandId?Number(brandId):null,category_id:$("productCategory").value?Number($("productCategory").value):null,model:$("productModel").value.trim()||null,description:$("productDescription").value.trim()||null,price:base,price_increase_percent:increase,discount_percent:discount,price_on_request:$("priceOnRequest").checked,stock_status:$("productStock").value,is_active:active&&chosenPublication==="published",is_featured:$("productFeatured").checked,is_bestseller:$("productBestseller").checked,featured_order:Math.max(0,Math.trunc(asNumber($("featuredOrder").value))),publication_status:chosenPublication,slug,seo_title:$("seoTitle").value.trim()||name,seo_description:$("seoDescription").value.trim()||($("productDescription").value.trim().slice(0,160)||null),meta_keywords:$("metaKeywords").value.trim()||null};let id=editingProduct;if(id){const {error}=await db.from("products").update(record).eq("id",id);if(error)throw error;}else{const {data,error}=await db.from("products").insert(record).select("id").single();if(error)throw error;id=data.id;}
 let mainUrl=null;if(replacement){mainUrl=await uploadToBucket("products",makePath("products/"+id,replacement),replacement);}let nextOrder=currentProductPhotos.reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),-1)+1;let shouldSetMain=!currentProductHasMain;if(replacement){const {error}=await db.from("product_images").update({is_main:false}).eq("product_id",id);if(error)throw error;const {error:pe}=await db.from("product_images").insert({product_id:id,image_url:mainUrl,is_main:true,sort_order:nextOrder++,alt_text:name});if(pe)throw pe;const {error:ue}=await db.from("products").update({image_url:mainUrl}).eq("id",id);if(ue)throw ue;currentProductHasMain=true;shouldSetMain=false;}for(let i=0;i<files.length;i++){const url=await uploadToBucket("products",makePath("products/"+id,files[i]),files[i]);const isMain=shouldSetMain&&i===0;if(isMain){const {error}=await db.from("product_images").update({is_main:false}).eq("product_id",id);if(error)throw error;}const {error}=await db.from("product_images").insert({product_id:id,image_url:url,is_main:isMain,sort_order:nextOrder++,alt_text:name});if(error)throw error;if(isMain){const {error:ue}=await db.from("products").update({image_url:url}).eq("id",id);if(ue)throw ue;currentProductHasMain=true;shouldSetMain=false;}}
 msg("productMessage","محصول ذخیره شد.");resetProductForm();await loadProducts();}catch(e){msg("productMessage","خطا: "+e.message);}finally{$("saveProductBtn").disabled=false;}}
+  async function renderProductImages(productId){
+  const [{data:product,error:productError},{data:photos,error:photosError}]=
+    await Promise.all([
+      db.from("products")
+        .select("id,name,image_url")
+        .eq("id",productId)
+        .single(),
+
+      db.from("product_images")
+        .select("*")
+        .eq("product_id",productId)
+        .order("sort_order")
+    ]);
+
+  if(productError) throw productError;
+  if(photosError) throw photosError;
+
+  currentProductPhotos=photos||[];
+  currentProductHasMain=!!product.image_url;
+
+  $("productCurrentPreview").innerHTML=currentProductPhotos.map(photo=>`
+    <div class="product-photo-item">
+      <img src="${escapeHTML(photo.image_url)}"
+           alt="${escapeHTML(photo.alt_text||product.name)}">
+
+      ${photo.is_main
+        ? '<span class="main-label">عکس اصلی</span>'
+        : `<button type="button" class="secondary"
+             data-action="set-main-product-photo"
+             data-id="${photo.id}"
+             data-product-id="${productId}">
+             انتخاب به‌عنوان عکس اصلی
+           </button>`
+      }
+
+      <button type="button" class="danger"
+        data-action="delete-product-photo"
+        data-id="${photo.id}"
+        data-product-id="${productId}">
+        حذف این عکس
+      </button>
+    </div>
+  `).join("");
+
+  if(product.image_url && !currentProductPhotos.some(
+    photo=>photo.image_url===product.image_url
+  )){
+    $("productCurrentPreview").insertAdjacentHTML("beforeend",`
+      <div class="product-photo-item">
+        <img src="${escapeHTML(product.image_url)}"
+             alt="${escapeHTML(product.name)}">
+        <span class="main-label">عکس اصلی فعلی</span>
+        <small>این عکس در گالری ثبت نشده است.</small>
+      </div>
+    `);
+  }
+
+  $("productCurrentImage").classList.remove("hidden");
+}
+
+async function setMainProductPhoto(photoId,productId){
+  const {data:photo,error:photoError}=await db
+    .from("product_images")
+    .select("id,image_url")
+    .eq("id",photoId)
+    .eq("product_id",productId)
+    .single();
+
+  if(photoError) throw photoError;
+
+  const {error:resetError}=await db
+    .from("product_images")
+    .update({is_main:false})
+    .eq("product_id",productId);
+
+  if(resetError) throw resetError;
+
+  const {error:mainError}=await db
+    .from("product_images")
+    .update({is_main:true})
+    .eq("id",photoId)
+    .eq("product_id",productId);
+
+  if(mainError) throw mainError;
+
+  const {error:updateError}=await db
+    .from("products")
+    .update({image_url:photo.image_url})
+    .eq("id",productId);
+
+  if(updateError) throw updateError;
+
+  await renderProductImages(productId);
+  await loadProducts();
+}
+
+async function deleteProductPhoto(photoId,productId){
+  if(!confirm("این تصویر از گالری محصول حذف شود؟")) return;
+
+  const {data:photo,error:photoError}=await db
+    .from("product_images")
+    .select("*")
+    .eq("id",photoId)
+    .eq("product_id",productId)
+    .single();
+
+  if(photoError) throw photoError;
+
+  const {data:product,error:productError}=await db
+    .from("products")
+    .select("image_url")
+    .eq("id",productId)
+    .single();
+
+  if(productError) throw productError;
+
+  const {error:deleteError}=await db
+    .from("product_images")
+    .delete()
+    .eq("id",photoId)
+    .eq("product_id",productId);
+
+  if(deleteError) throw deleteError;
+
+  if(photo.is_main || product.image_url===photo.image_url){
+    const {data:remaining,error:remainingError}=await db
+      .from("product_images")
+      .select("id,image_url")
+      .eq("product_id",productId)
+      .order("sort_order")
+      .limit(1);
+
+    if(remainingError) throw remainingError;
+
+    await db.from("product_images")
+      .update({is_main:false})
+      .eq("product_id",productId);
+
+    const next=remaining?.[0]||null;
+
+    if(next){
+      const {error:mainError}=await db
+        .from("product_images")
+        .update({is_main:true})
+        .eq("id",next.id);
+
+      if(mainError) throw mainError;
+    }
+
+    const {error:updateError}=await db
+      .from("products")
+      .update({image_url:next?.image_url||null})
+      .eq("id",productId);
+
+    if(updateError) throw updateError;
+  }
+
+  await renderProductImages(productId);
+  await loadProducts();
+
+  msg("productMessage","تصویر از گالری محصول حذف شد.");
+  }
 async function editProduct(id){const [{data:p,error},{data:photos,error:pe}]=await Promise.all([db.from("products").select("*").eq("id",id).single(),db.from("product_images").select("*").eq("product_id",id).order("sort_order")]);if(error)throw error;if(pe)throw pe;editingProduct=id;currentProductPhotos=photos||[];currentProductHasMain=!!p.image_url||currentProductPhotos.some(x=>x.is_main);$("productName").value=p.name||"";$("productModel").value=p.model||"";$("productBrandText").value=p.brand||"";$("productBrandSelect").value=p.brand_id?String(p.brand_id):"";$("productCategory").value=p.category_id?String(p.category_id):"";$("productPrice").value=p.price??"";$("productIncrease").value=p.price_increase_percent??0;$("productDiscount").value=p.discount_percent??0;$("productStock").value=p.stock_status||"available";if(!Array.from($("productStock").options).some(o=>o.value===p.stock_status)){const o=document.createElement("option");o.value=p.stock_status;o.textContent=p.stock_status;$("productStock").appendChild(o);$("productStock").value=p.stock_status;}$("priceOnRequest").checked=!!p.price_on_request;$("productDescription").value=p.description||"";$("productActive").checked=!!p.is_active;$("productFeatured").checked=!!p.is_featured;$("productBestseller").checked=!!p.is_bestseller;$("featuredOrder").value=p.featured_order??0;$("publicationStatus").value=p.publication_status||"published";if(!Array.from($("publicationStatus").options).some(o=>o.value===p.publication_status)){const o=document.createElement("option");o.value=p.publication_status;o.textContent=p.publication_status;$("publicationStatus").appendChild(o);$("publicationStatus").value=p.publication_status;}$("productSlug").value=p.slug||"";$("seoTitle").value=p.seo_title||"";$("seoDescription").value=p.seo_description||"";$("metaKeywords").value=p.meta_keywords||"";$("productPhotos").value="";$("productReplaceImage").value="";const all=[...(p.image_url?[{image_url:p.image_url,is_main:true,alt_text:p.name}]:[]),...currentProductPhotos.filter(x=>x.image_url!==p.image_url)];$("productCurrentPreview").innerHTML=all.map(x=>`<img src="${escapeHTML(x.image_url)}" alt="${escapeHTML(x.alt_text||p.name)}">`).join("")||"عکسی ثبت نشده است.";$("productCurrentImage").classList.remove("hidden");$("productReplaceImage").classList.remove("hidden");$("productReplaceLabel").classList.remove("hidden");$("productFormTitle").textContent="ویرایش محصول";$("saveProductBtn").textContent="ذخیره تغییرات";$("cancelProductBtn").classList.remove("hidden");calcFinalPrice();window.scrollTo({top:0,behavior:"smooth"});}
 async function toggleProduct(id,active){const {error}=await db.from("products").update({is_active:active,publication_status:active?"published":"draft"}).eq("id",id);if(error)throw error;await loadProducts();}
 async function deleteProduct(id){if(!confirm("محصول حذف شود؟ اطلاعات تصاویر از جدول حذف می‌شوند اما فایل‌های Storage باقی می‌مانند."))return;const {error:pe}=await db.from("product_images").delete().eq("product_id",id);if(pe)throw new Error("خطا در حذف تصاویر محصول: "+pe.message);const {error}=await db.from("products").delete().eq("id",id);if(error)throw error;await loadProducts();}
