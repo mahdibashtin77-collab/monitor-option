@@ -897,9 +897,16 @@ document.addEventListener("click", async event => {
   b.disabled = true;
 
   try {
-    if (a === "edit-product") {
-      await editProduct(id);
-    } else if (a === "toggle-product") {
+  if (a === "edit-product") {
+  await editProduct(id);
+
+} else if (a === "set-main-product-photo") {
+  await setMainProductPhoto(id, b.dataset.productId);
+
+} else if (a === "delete-product-photo") {
+  await deleteProductPhoto(id, b.dataset.productId);
+
+} else if (a === "toggle-product") {  
       await toggleProduct(id, b.dataset.active === "true");
     } else if (a === "delete-product") {
       await deleteProduct(id);
