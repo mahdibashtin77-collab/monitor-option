@@ -473,6 +473,59 @@ async function toggleProduct(id,active){const {error}=await db.from("products").
 async function deleteProduct(id){if(!confirm("محصول حذف شود؟ اطلاعات تصاویر از جدول حذف می‌شوند اما فایل‌های Storage باقی می‌مانند."))return;const {error:pe}=await db.from("product_images").delete().eq("product_id",id);if(pe)throw new Error("خطا در حذف تصاویر محصول: "+pe.message);const {error}=await db.from("products").delete().eq("id",id);if(error)throw error;await loadProducts();}
 
 /* نمونه‌کارها */
+  async function editPortfolio(id) {
+  const { data: p, error } = await db
+    .from("portfolio_items")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) throw error;
+
+  const { data: photos, error: photosError } = await db
+    .from("portfolio_images")
+    .select("*")
+    .eq("portfolio_id", id)
+    .order("sort_order");
+
+  if (photosError) throw photosError;
+
+  editingPortfolio = id;
+  currentPortfolioPhotos = photos || [];
+
+  $("portfolioTitle").value = p.title || "";
+  $("portfolioCategory").value = p.category || "نصب مانیتور";
+  $("portfolioCarModel").value = p.car_model || "";
+  $("portfolioDescription").value = p.description || "";
+  $("portfolioActive").checked = !!p.is_active;
+
+  $("portfolioPhotos").value = "";
+
+  const images = [];
+
+  if (p.image_url) {
+    images.push(p.image_url);
+  }
+
+  (photos || []).forEach(photo => {
+    if (photo.image_url && !images.includes(photo.image_url)) {
+      images.push(photo.image_url);
+    }
+  });
+
+  $("portfolioExistingPreview").innerHTML = images.map(url => `
+    <img src="${escapeHTML(url)}"
+         style="width:90px;height:90px;object-fit:cover;border-radius:8px">
+  `).join("");
+
+  $("portfolioExisting").classList.remove("hidden");
+
+  $("portfolioFormTitle").textContent = "ویرایش نمونه‌کار";
+  $("savePortfolioBtn").textContent = "ذخیره تغییرات";
+  $("cancelPortfolioBtn").classList.remove("hidden");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 async function loadPortfolio(){const box=$("portfolioList");box.textContent="در حال دریافت نمونه‌کارها...";const {data:items,error}=await db.from("portfolio_items").select("*").order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!items?.length){box.textContent="هنوز نمونه‌کاری ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("portfolio_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=items.map(it=>{const imgs=(photos||[]).filter(x=>String(x.portfolio_id)===String(it.id));return `<div class="item"><h3>${escapeHTML(it.title)}</h3><p>دسته‌بندی: ${escapeHTML(it.category)}</p><p>مدل خودرو: ${escapeHTML(it.car_model)}</p><p>${escapeHTML(it.description)}</p><p class="status">${it.is_active?"نمایش در سایت":"عدم نمایش"}</p><div class="images">${it.image_url?`<img src="${escapeHTML(it.image_url)}" alt="نمونه‌کار">`:""}${imgs.filter(x=>x.image_url!==it.image_url).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر نمونه‌کار" loading="lazy">`).join("")}</div><div class="actions"><button data-action="edit-portfolio" data-id="${it.id}">ویرایش</button><button class="secondary" data-action="toggle-portfolio" data-id="${it.id}" data-active="${!it.is_active}">${it.is_active?"عدم انتشار":"انتشار"}</button><button class="danger" data-action="delete-portfolio" data-id="${it.id}">حذف</button></div></div>`;}).join("");}
  
 function resetRepairForm(){
