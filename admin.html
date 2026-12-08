@@ -643,7 +643,7 @@ function resetPortfolioForm(){
   $("cancelPortfolioBtn").classList.add("hidden");
     }
 /* رویدادهای فرم و فهرست‌ها */
-document.addEventListener("click",async event=>{const b=event.target.closest("[data-action]");if(!b)return;const id=b.dataset.id,a=b.dataset.action;b.disabled=true;try{if(a==="edit-product")await editProduct(id);else if(a==="toggle-product")await toggleProduct(id,b.dataset.active==="true");else if(a==="delete-product")await deleteProduct(id);else portfolio")await togglePortfolio(id,b.dataset.active==="true");else if(a==="delete-portfolio")await deletePortfolio(id);else if(a==="edit-repair")await editRepair(id);else if(a==="toggle-repair")await toggleRepair(id,b.dataset.active==="true");else if(a==="delete-repair")await deleteRepair(id);
+document.addEventListener("click",async event=>{const b=event.target.closest("[data-action]");if(!b)return;const id=b.dataset.id,a=b.dataset.action;b.disabled=true;try{if(a==="edit-product")await editProduct(id);else if(a==="toggle-product")await toggleProduct(id,b.dataset.active==="true");else if(a==="delete-product")await deleteProduct(id)else if(a==="toggle-portfolio")await togglePortfolio(id,b.dataset.active==="true");;else if(a==="delete-portfolio")await deletePortfolio(id);else if(a==="edit-repair")await editRepair(id);else if(a==="toggle-repair")await toggleRepair(id,b.dataset.active==="true");else if(a==="delete-repair")await deleteRepair(id);
 else if(a==="edit-brand")await editTaxonomy("brands",id);
 else if(a==="edit-category")await editTaxonomy("categories",id);
 else if(a==="delete-brand")await deleteTaxonomy("brands",id);
