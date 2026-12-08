@@ -250,10 +250,216 @@ async function checkSession(){const hash=new URLSearchParams(location.hash.subst
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");}));
 
 /* برندها و دسته‌بندی‌ها */
-async function loadTaxonomies(){const [br,ca]=await Promise.all([db.from("brands").select("id,name,slug,is_active").order("name"),db.from("categories").select("id,name,slug,parent_id,sort_order,is_active").order("sort_order").order("name")]);if(br.error)throw br.error;if(ca.error)throw ca.error;cachedBrands=br.data||[];cachedCategories=ca.data||[];const activeBrands=cachedBrands.filter(x=>x.is_active);const activeCats=cachedCategories.filter(x=>x.is_active);setOptions("productCategory",activeCats,"بدون دسته‌بندی");setOptions("productBrandSelect",activeBrands,"بدون انتخاب از فهرست");$("brandsList").innerHTML=cachedBrands.length?cachedBrands.map(x=>`<div class="actions"><small>${escapeHTML(x.name)} ${x.is_active?"":"(غیرفعال)"}</small><button class="secondary" data-action="toggle-brand" data-id="${x.id}" data-active="${!x.is_active}">${x.is_active?"غیرفعال‌کردن":"فعال‌کردن"}</button></div>`).join(""):"<small>برندی ثبت نشده است.</small>";$("categoriesList").innerHTML=cachedCategories.length?cachedCategories.map(x=>`<div class="actions"><small>${escapeHTML(x.name)} ${x.is_active?"":"(غیرفعال)"}</small><button class="secondary" data-action="toggle-category" data-id="${x.id}" data-active="${!x.is_active}">${x.is_active?"غیرفعال‌کردن":"فعال‌کردن"}</button></div>`).join(""):"<small>دسته‌بندی ثبت نشده است.</small>";}
-async function addBrand(){const name=$("newBrandName").value.trim();if(!name){msg("taxonomyMessage","نام برند را وارد کن.");return;}try{const {error}=await db.from("brands").insert({name,slug:slugify(name),is_active:true});if(error)throw error;$("newBrandName").value="";msg("taxonomyMessage","برند ثبت شد.");await loadTaxonomies();}catch(e){msg("taxonomyMessage","خطا در ثبت برند: "+e.message);}}
-async function addCategory(){const name=$("newCategoryName").value.trim();if(!name){msg("taxonomyMessage","نام دسته‌بندی را وارد کن.");return;}try{const next=(cachedCategories.reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),0))+1;const {error}=await db.from("categories").insert({name,slug:slugify(name),sort_order:next,is_active:true});if(error)throw error;$("newCategoryName").value="";msg("taxonomyMessage","دسته‌بندی ثبت شد.");await loadTaxonomies();}catch(e){msg("taxonomyMessage","خطا در ثبت دسته‌بندی: "+e.message);}}
-async function toggleTaxonomy(table,id,active){const {error}=await db.from(table).update({is_active:active}).eq("id",id);if(error)throw error;await loadTaxonomies();}
+
+async function loadTaxonomies(){
+  const [br,ca]=await Promise.all([
+    db.from("brands")
+      .select("id,name,slug,is_active")
+      .order("name"),
+    db.from("categories")
+      .select("id,name,slug,parent_id,sort_order,is_active")
+      .order("sort_order")
+      .order("name")
+  ]);
+
+  if(br.error) throw br.error;
+  if(ca.error) throw ca.error;
+
+  cachedBrands=br.data||[];
+  cachedCategories=ca.data||[];
+
+  const activeBrands=cachedBrands.filter(x=>x.is_active);
+  const activeCats=cachedCategories.filter(x=>x.is_active);
+
+  setOptions("productCategory",activeCats,"بدون دسته‌بندی");
+  setOptions("productBrandSelect",activeBrands,"بدون انتخاب از فهرست");
+
+  $("brandsList").innerHTML=cachedBrands.length
+    ? cachedBrands.map(x=>`
+      <div class="actions">
+        <small>${escapeHTML(x.name)} ${x.is_active?"":"(غیرفعال)"}</small>
+        <button class="secondary"
+          data-action="edit-brand"
+          data-id="${x.id}">ویرایش</button>
+        <button class="secondary"
+          data-action="toggle-brand"
+          data-id="${x.id}"
+          data-active="${!x.is_active}">
+          ${x.is_active?"غیرفعال‌کردن":"فعال‌کردن"}
+        </button>
+        <button class="danger"
+          data-action="delete-brand"
+          data-id="${x.id}">حذف</button>
+      </div>
+    `).join("")
+    :"<small>برندی ثبت نشده است.</small>";
+
+  $("categoriesList").innerHTML=cachedCategories.length
+    ? cachedCategories.map(x=>`
+      <div class="actions">
+        <small>${escapeHTML(x.name)} ${x.is_active?"":"(غیرفعال)"}</small>
+        <button class="secondary"
+          data-action="edit-category"
+          data-id="${x.id}">ویرایش</button>
+        <button class="secondary"
+          data-action="toggle-category"
+          data-id="${x.id}"
+          data-active="${!x.is_active}">
+          ${x.is_active?"غیرفعال‌کردن":"فعال‌کردن"}
+        </button>
+        <button class="danger"
+          data-action="delete-category"
+          data-id="${x.id}">حذف</button>
+      </div>
+    `).join("")
+    :"<small>دسته‌بندی ثبت نشده است.</small>";
+}
+
+async function editTaxonomy(table,id){
+  const isBrand=table==="brands";
+  const item=(isBrand?cachedBrands:cachedCategories)
+    .find(x=>String(x.id)===String(id));
+
+  if(!item) return;
+
+  const name=prompt("نام جدید را وارد کن:",item.name);
+  if(name===null) return;
+
+  const cleanName=name.trim();
+  if(!cleanName){
+    alert("نام نمی‌تواند خالی باشد.");
+    return;
+  }
+
+  const {error}=await db.from(table)
+    .update({
+      name:cleanName,
+      slug:slugify(cleanName)
+    })
+    .eq("id",id);
+
+  if(error){
+    alert("خطا در ویرایش: "+error.message);
+    return;
+  }
+
+  msg("taxonomyMessage","نام با موفقیت ویرایش شد.");
+  await loadTaxonomies();
+}
+
+async function deleteTaxonomy(table,id){
+  const isBrand=table==="brands";
+  const item=(isBrand?cachedBrands:cachedCategories)
+    .find(x=>String(x.id)===String(id));
+
+  if(!item) return;
+
+  if(!confirm(`آیا از حذف «${item.name}» مطمئنی؟`)) return;
+
+  try{
+    const column=isBrand?"brand_id":"category_id";
+
+    const {count,error:checkError}=await db
+      .from("products")
+      .select("id",{count:"exact",head:true})
+      .eq(column,id);
+
+    if(checkError) throw checkError;
+
+    if(count>0){
+      alert("این مورد به محصول متصل است. ابتدا اتصال محصولات را تغییر بده یا آن را غیرفعال کن.");
+      return;
+    }
+
+    if(!isBrand){
+      const {count:childCount,error:childError}=await db
+        .from("categories")
+        .select("id",{count:"exact",head:true})
+        .eq("parent_id",id);
+
+      if(childError) throw childError;
+
+      if(childCount>0){
+        alert("این دسته‌بندی دارای زیردسته است و فعلاً قابل حذف نیست.");
+        return;
+      }
+    }
+
+    const {error}=await db.from(table).delete().eq("id",id);
+    if(error) throw error;
+
+    msg("taxonomyMessage","حذف با موفقیت انجام شد.");
+    await loadTaxonomies();
+
+  }catch(e){
+    alert("خطا در حذف: "+e.message);
+  }
+}
+
+async function addBrand(){
+  const name=$("newBrandName").value.trim();
+  if(!name){
+    msg("taxonomyMessage","نام برند را وارد کن.");
+    return;
+  }
+
+  try{
+    const {error}=await db.from("brands").insert({
+      name,
+      slug:slugify(name),
+      is_active:true
+    });
+
+    if(error) throw error;
+
+    $("newBrandName").value="";
+    msg("taxonomyMessage","برند ثبت شد.");
+    await loadTaxonomies();
+
+  }catch(e){
+    msg("taxonomyMessage","خطا در ثبت برند: "+e.message);
+  }
+}
+
+async function addCategory(){
+  const name=$("newCategoryName").value.trim();
+  if(!name){
+    msg("taxonomyMessage","نام دسته‌بندی را وارد کن.");
+    return;
+  }
+
+  try{
+    const next=cachedCategories.reduce(
+      (m,x)=>Math.max(m,Number(x.sort_order)||0),0
+    )+1;
+
+    const {error}=await db.from("categories").insert({
+      name,
+      slug:slugify(name),
+      sort_order:next,
+      is_active:true
+    });
+
+    if(error) throw error;
+
+    $("newCategoryName").value="";
+    msg("taxonomyMessage","دسته‌بندی ثبت شد.");
+    await loadTaxonomies();
+
+  }catch(e){
+    msg("taxonomyMessage","خطا در ثبت دسته‌بندی: "+e.message);
+  }
+}
+
+async function toggleTaxonomy(table,id,active){
+  const {error}=await db.from(table)
+    .update({is_active:active})
+    .eq("id",id);
+
+  if(error) throw error;
+  await loadTaxonomies();
+}
+
 
 /* محصولات */
 async function loadProducts(){const box=$("productsList");box.textContent="در حال دریافت محصولات...";const {data:products,error}=await db.from("products").select("*").order("created_at",{ascending:false,nullsFirst:false}).order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!products?.length){box.textContent="هنوز محصولی ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("product_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=products.map(p=>{const imgs=(photos||[]).filter(x=>String(x.product_id)===String(p.id));const extras=imgs.filter(x=>!x.is_main);const brandName=cachedBrands.find(b=>String(b.id)===String(p.brand_id))?.name||p.brand||"—";const categoryName=cachedCategories.find(c=>String(c.id)===String(p.category_id))?.name||"—";return `<div class="item"><h3>${escapeHTML(p.name)}</h3>${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`:""}<p>برند: ${escapeHTML(brandName)}</p><p>دسته‌بندی: ${escapeHTML(categoryName)}</p><p>مدل: ${escapeHTML(p.model)}</p><p>قیمت پایه: ${formatPrice(p.price)}</p><p>افزایش: ${escapeHTML(p.price_increase_percent??0)}٪ | تخفیف: ${escapeHTML(p.discount_percent??0)}٪</p><p>قیمت نهایی: ${p.price_on_request?"تماس برای قیمت":formatPrice(p.final_price)}</p><p>موجودی: ${escapeHTML(stockLabel(p.stock_status))} | انتشار: ${escapeHTML(p.publication_status||"—")}</p><p class="status">${p.is_active?"فعال":"غیرفعال"}${p.is_featured?" | ویژه":""}${p.is_bestseller?" | پرفروش":""}</p><div class="images">${extras.map(x=>`<img src="${escapeHTML(x.image_url)}" alt="${escapeHTML(x.alt_text||p.name)}" loading="lazy">`).join("")}</div><div class="actions"><button data-action="edit-product" data-id="${p.id}">ویرایش</button><button class="secondary" data-action="toggle-product" data-id="${p.id}" data-active="${!p.is_active}">${p.is_active?"غیرفعال‌کردن":"فعال‌کردن"}</button><button class="danger" data-action="delete-product" data-id="${p.id}">حذف</button></div></div>`;}).join("");}
