@@ -243,6 +243,33 @@ const SUPABASE_URL = "https://gjyfiznrvxizpoedfceu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_HiXEKqyBxqCgTqH-1Z_q9Q_SeiP41f9";
 const ADMIN_UID = "1dc701b8-cd6c-42a1-8016-161488a06340";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  
+async function syncStaticPage(type, id, action = "publish") {
+  const { data: sessionData, error: sessionError } =
+    await db.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    throw new Error("نشست کاربری معتبر نیست.");
+  }
+
+  const { data, error } = await db.functions.invoke(
+    "generate-static-page",
+    {
+      body: { type, id, action }
+    }
+  );
+
+  if (error) {
+    throw new Error(error.message || "خطا در ارتباط با تابع انتشار");
+  }
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
+}
+
 const $ = id => document.getElementById(id);
 let editingProduct=null,editingPortfolio=null,editingRepair=null;
 let currentProductHasMain=false;
