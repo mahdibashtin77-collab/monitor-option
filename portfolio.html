@@ -326,6 +326,221 @@ footer{
 <a href="tel:09398789167">تماس: 09398789167</a>
 </div>
 </footer>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+"use strict";
+
+const SUPABASE_URL =
+"https://gjyfiznrvxizpoedfceu.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_HiXEKqyBxqCgTqH-1Z_q9Q_SeiP41f9";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// تصاویر قدیمی
+const STORAGE_URL =
+"https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/";
+
+document.querySelectorAll("img[data-storage]").forEach(img => {
+  const path = img.dataset.storage
+    .split("/")
+    .map(part => encodeURIComponent(part))
+    .join("/");
+
+  img.src = STORAGE_URL + path;
+  img.onerror = () => console.error("تصویر قدیمی بارگذاری نشد:", path);
+  img.removeAttribute("data-storage");
+});
+
+// ابزار دریافت اولین مقدار موجود
+function getValue(item, fields) {
+  for (const field of fields) {
+    const value = item[field];
+
+    if (value !== null && value !== undefined &&
+        String(value).trim() !== "") {
+      return String(value);
+    }
+  }
+
+  return "";
+}
+
+// بارگذاری خودکار نمونه‌کارهای پنل مدیریت
+async function loadPortfolio() {
+  const main = document.querySelector("main");
+
+  const dynamicSection = document.createElement("section");
+  dynamicSection.id = "dynamic-portfolio";
+
+  const sections = main.querySelectorAll(":scope > section");
+  const lastSection = sections[sections.length - 1];
+
+  if (lastSection) {
+    main.insertBefore(dynamicSection, lastSection);
+  } else {
+    main.appendChild(dynamicSection);
+  }
+
+  dynamicSection.innerHTML =
+    "<h2>نمونه‌کارهای جدید مانیتور آپشن</h2>" +
+    "<p class='muted'>در حال دریافت اطلاعات...</p>";
+
+  try {
+    // دریافت اطلاعات اصلی
+    const { data: allItems, error: itemError } = await db
+      .from("portfolio_items")
+      .select("*");
+
+    if (itemError) throw itemError;
+
+    // فقط موارد فعال، در صورت وجود ستون وضعیت
+    const items = (allItems || []).filter(item => {
+      if (Object.prototype.hasOwnProperty.call(item, "is_active")) {
+        return item.is_active === true;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(item, "is_published")) {
+        return item.is_published === true;
+      }
+
+      return true;
+    });
+
+    if (items.length === 0) {
+      dynamicSection.remove();
+      return;
+    }
+
+    const ids = items
+      .map(item => item.id)
+      .filter(id => id !== null && id !== undefined);
+
+    if (ids.length === 0) {
+      throw new Error("شناسه نمونه‌کارها پیدا نشد.");
+    }
+
+    // دریافت تصاویر مربوط به نمونه‌کارها
+    const { data: photos, error: photoError } = await db
+      .from("portfolio_images")
+      .select("*")
+      .in("portfolio_id", ids)
+      .order("sort_order", { ascending: true });
+
+    if (photoError) throw photoError;
+
+    // دسته‌بندی تصاویر بر اساس شناسه نمونه‌کار
+    const photoMap = {};
+
+    (photos || []).forEach(photo => {
+      const id = photo.portfolio_id;
+
+      if (!photoMap[id]) {
+        photoMap[id] = [];
+      }
+
+      if (photo.image_url) {
+        photoMap[id].push(photo.image_url);
+      }
+    });
+
+    dynamicSection.innerHTML =
+      "<h2>نمونه‌کارهای جدید مانیتور آپشن</h2>";
+
+    const grid = document.createElement("div");
+    grid.className = "grid";
+
+    items.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const title = getValue(item, [
+        "title",
+        "name",
+        "car_name",
+        "brand",
+        "car_brand",
+        "model",
+        "car_model"
+      ]) || "نمونه‌کار جدید";
+
+      const subtitle = [
+        getValue(item, ["car_brand", "brand"]),
+        getValue(item, ["car_model", "model"])
+      ].filter((value, index, array) =>
+        value && array.indexOf(value) === index
+      ).join(" - ");
+
+      const imageList = [
+        ...(photoMap[item.id] || [])
+      ];
+
+      if (item.image_url &&
+          !imageList.includes(item.image_url)) {
+        imageList.unshift(item.image_url);
+      }
+
+      imageList.forEach(url => {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = title;
+        img.loading = "lazy";
+
+        img.onerror = () => {
+          console.error("تصویر نمونه‌کار بارگذاری نشد:", url);
+        };
+
+        card.appendChild(img);
+      });
+
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      card.appendChild(heading);
+
+      if (subtitle && subtitle !== title) {
+        const model = document.createElement("p");
+        model.className = "muted";
+        model.textContent = subtitle;
+        card.appendChild(model);
+      }
+
+      const description = getValue(item, [
+        "description",
+        "details"
+      ]);
+
+      if (description) {
+        const text = document.createElement("p");
+        text.className = "muted";
+        text.textContent = description;
+        card.appendChild(text);
+      }
+
+      grid.appendChild(card);
+    });
+
+    dynamicSection.appendChild(grid);
+
+  } catch (error) {
+    console.error("خطای دریافت نمونه‌کارها:", error);
+
+    dynamicSection.innerHTML =
+      "<h2>نمونه‌کارهای جدید</h2>" +
+      "<p class='muted'>" +
+      "دریافت اطلاعات با خطا مواجه شد. لطفاً اتصال دیتابیس و دسترسی خواندن را بررسی کنید." +
+      "</p>";
+  }
+}
+
+loadPortfolio();
+</script>
+
 <script>
 const STORAGE_URL =
 "https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/";
