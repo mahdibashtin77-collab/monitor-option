@@ -971,9 +971,46 @@ function resetRepairForm(){
 }
 
 async function savePortfolio(){const title=$("portfolioTitle").value.trim(),files=Array.from($("portfolioPhotos").files);if(!title){msg("portfolioMessage","عنوان نمونه‌کار را وارد کن.");return;}try{validateFiles(files);$("savePortfolioBtn").disabled=true;msg("portfolioMessage","در حال ذخیره نمونه‌کار...");const record={title,category:$("portfolioCategory").value,car_model:$("portfolioCarModel").value.trim()||null,description:$("portfolioDescription").value.trim()||null,is_active:$("portfolioActive").checked};let id=editingPortfolio;let mainExists=false;if(id){const {data:old,error}=await db.from("portfolio_items").select("image_url").eq("id",id).single();if(error)throw error;mainExists=!!old.image_url;const {error:ue}=await db.from("portfolio_items").update(record).eq("id",id);if(ue)throw ue;}else{const {data,error}=await db.from("portfolio_items").insert(record).select("id").single();if(error)throw error;id=data.id;}let next=(currentPortfolioPhotos.reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),-1))+1;for(let i=0;i<files.length;i++){const url=await uploadToBucket("portfolio",makePath("portfolio/"+id,files[i]),files[i]);const {error}=await db.from("portfolio_images").insert({portfolio_id:id,image_url:url,sort_order:next++});if(error)throw error;if(i===0&&!mainExists){const {error:ue}=await db.from("portfolio_items").update({image_url:url}).eq("id",id);if(ue)throw ue;mainExists=true;}}msg("portfolioMessage","نمونه‌کار ذخیره شد.");resetPortfolioForm();await loadPortfolio();}catch(e){msg("portfolioMessage","خطا: "+e.message);}finally{$("savePortfolioBtn").disabled=false;}}
-async function togglePortfolio(id,active){const {error}=await db.from("portfolio_items").update({is_active:active}).eq("id",id);if(error)throw error;await loadPortfolio();}
-async function deletePortfolio(id){if(!confirm("نمونه‌کار حذف شود؟ فایل‌های تصاویر در Storage باقی می‌مانند."))return;const {error:ie}=await db.from("portfolio_images").delete().eq("portfolio_id",id);if(ie)throw new Error("خطا در حذف اطلاعات تصاویر: "+ie.message);const {error}=await db.from("portfolio_items").delete().eq("id",id);if(error)throw error;await loadPortfolio();}
+ async function togglePortfolio(id, active) {
+  const { error } = await db
+    .from("portfolio_items")
+    .update({ is_active: active })
+    .eq("id", id);
 
+  if (error) throw error;
+
+  await syncStaticPage(
+    "portfolio",
+    String(id),
+    active ? "publish" : "unpublish"
+  );
+
+  await loadPortfolio();
+}
+
+async function deletePortfolio(id) {
+  if (!confirm("نمونه‌کار حذف شود؟")) return;
+
+  const { error: ie } = await db
+    .from("portfolio_images")
+    .delete()
+    .eq("portfolio_id", id);
+
+  if (ie) {
+    throw new Error("خطا در حذف اطلاعات تصاویر: " + ie.message);
+  }
+
+  const { error } = await db
+    .from("portfolio_items")
+    .delete()
+    .eq("id", id);
+
+  if (error) throw error;
+
+  await syncStaticPage("portfolio", String(id), "delete");
+
+  await loadPortfolio();
+}
 /* تعمیرات */
 async function loadRepairs(){const box=$("repairsList");box.textContent="در حال دریافت تعمیرات...";const {data:items,error}=await db.from("repair_items").select("*").order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!items?.length){box.textContent="هنوز تعمیری ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("repair_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=items.map(it=>{const imgs=(photos||[]).filter(x=>String(x.repair_id)===String(it.id));const group=t=>imgs.filter(x=>x.image_type===t).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر تعمیر" loading="lazy">`).join("");return `<div class="item"><h3>${escapeHTML(it.title)}</h3><p>نوع تعمیر: ${escapeHTML(it.category)}</p><p>برند خودرو: ${escapeHTML(it.vehicle_brand)}</p><p>مدل خودرو: ${escapeHTML(it.car_model)}</p><p>${escapeHTML(it.description)}</p><p class="status">${it.is_active?"نمایش در سایت":"عدم نمایش"}</p><p>قبل از تعمیر</p><div class="images">${group("before")}</div><p>بعد از تعمیر</p><div class="images">${group("after")}</div><p>تصاویر تکمیلی</p><div class="images">${group("normal")}</div><div class="actions"><button data-action="edit-repair" data-id="${it.id}">ویرایش</button><button class="secondary" data-action="toggle-repair" data-id="${it.id}" data-active="${!it.is_active}">${it.is_active?"عدم انتشار":"انتشار"}</button><button class="danger" data-action="delete-repair" data-id="${it.id}">حذف</button></div></div>`;}).join("");}
   async function toggleRepair(id, active) {
