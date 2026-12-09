@@ -970,7 +970,112 @@ function resetRepairForm(){
   $("cancelRepairBtn").classList.add("hidden");
 }
 
-async function savePortfolio(){const title=$("portfolioTitle").value.trim(),files=Array.from($("portfolioPhotos").files);if(!title){msg("portfolioMessage","عنوان نمونه‌کار را وارد کن.");return;}try{validateFiles(files);$("savePortfolioBtn").disabled=true;msg("portfolioMessage","در حال ذخیره نمونه‌کار...");const record={title,category:$("portfolioCategory").value,car_model:$("portfolioCarModel").value.trim()||null,description:$("portfolioDescription").value.trim()||null,is_active:$("portfolioActive").checked};let id=editingPortfolio;let mainExists=false;if(id){const {data:old,error}=await db.from("portfolio_items").select("image_url").eq("id",id).single();if(error)throw error;mainExists=!!old.image_url;const {error:ue}=await db.from("portfolio_items").update(record).eq("id",id);if(ue)throw ue;}else{const {data,error}=await db.from("portfolio_items").insert(record).select("id").single();if(error)throw error;id=data.id;}let next=(currentPortfolioPhotos.reduce((m,x)=>Math.max(m,Number(x.sort_order)||0),-1))+1;for(let i=0;i<files.length;i++){const url=await uploadToBucket("portfolio",makePath("portfolio/"+id,files[i]),files[i]);const {error}=await db.from("portfolio_images").insert({portfolio_id:id,image_url:url,sort_order:next++});if(error)throw error;if(i===0&&!mainExists){const {error:ue}=await db.from("portfolio_items").update({image_url:url}).eq("id",id);if(ue)throw ue;mainExists=true;}}msg("portfolioMessage","نمونه‌کار ذخیره شد.");resetPortfolioForm();await loadPortfolio();}catch(e){msg("portfolioMessage","خطا: "+e.message);}finally{$("savePortfolioBtn").disabled=false;}}
+ 
+async function savePortfolio(){
+  const title=$("portfolioTitle").value.trim();
+  const files=Array.from($("portfolioPhotos").files);
+
+  if(!title){
+    msg("portfolioMessage","عنوان نمونه‌کار را وارد کن.");
+    return;
+  }
+
+  try{
+    validateFiles(files);
+    $("savePortfolioBtn").disabled=true;
+    msg("portfolioMessage","در حال ذخیره نمونه‌کار...");
+
+    const record={
+      title,
+      category:$("portfolioCategory").value,
+      car_model:$("portfolioCarModel").value.trim()||null,
+      description:$("portfolioDescription").value.trim()||null,
+      is_active:$("portfolioActive").checked
+    };
+
+    let id=editingPortfolio;
+    let mainExists=false;
+
+    if(id){
+      const {data:old,error}=await db
+        .from("portfolio_items")
+        .select("image_url")
+        .eq("id",id)
+        .single();
+
+      if(error) throw error;
+      mainExists=!!old.image_url;
+
+      const {error:ue}=await db
+        .from("portfolio_items")
+        .update(record)
+        .eq("id",id);
+
+      if(ue) throw ue;
+
+    }else{
+      const {data,error}=await db
+        .from("portfolio_items")
+        .insert(record)
+        .select("id")
+        .single();
+
+      if(error) throw error;
+      id=data.id;
+    }
+
+    let next=currentPortfolioPhotos.reduce(
+      (m,x)=>Math.max(m,Number(x.sort_order)||0),-1
+    )+1;
+
+    for(let i=0;i<files.length;i++){
+      const url=await uploadToBucket(
+        "portfolio",
+        makePath("portfolio/"+id,files[i]),
+        files[i]
+      );
+
+      const {error}=await db
+        .from("portfolio_images")
+        .insert({
+          portfolio_id:id,
+          image_url:url,
+          sort_order:next++
+        });
+
+      if(error) throw error;
+
+      if(i===0&&!mainExists){
+        const {error:ue}=await db
+          .from("portfolio_items")
+          .update({image_url:url})
+          .eq("id",id);
+
+        if(ue) throw ue;
+        mainExists=true;
+      }
+    }
+
+    await syncStaticPage(
+      "portfolio",
+      String(id),
+      record.is_active ? "publish" : "unpublish"
+    );
+
+    resetPortfolioForm();
+    await loadPortfolio();
+
+    msg("portfolioMessage",
+      "نمونه‌کار ذخیره شد و انتشار سایت انجام شد."
+    );
+
+  }catch(e){
+    msg("portfolioMessage","خطا: "+e.message);
+  }finally{
+    $("savePortfolioBtn").disabled=false;
+  }
+}
+ 
  async function togglePortfolio(id, active) {
   const { error } = await db
     .from("portfolio_items")
