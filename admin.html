@@ -1109,10 +1109,18 @@ async function saveRepair(){
     await uploadRepairImages(id,after,"after");
     await uploadRepairImages(id,normal,"normal");
 
-    msg("repairMessage","اطلاعات تعمیر و سئو ذخیره شد.");
+   const shouldPublish = record.is_active;
 
-    resetRepairForm();
-    await loadRepairs();
+await syncStaticPage(
+  "repair",
+  String(id),
+  shouldPublish ? "publish" : "unpublish"
+);
+
+msg("repairMessage","تعمیر ذخیره شد و صفحه سایت به‌روزرسانی شد.");
+
+resetRepairForm();
+await loadRepairs(); 
 
   }catch(e){
     msg("repairMessage","خطا: "+e.message);
