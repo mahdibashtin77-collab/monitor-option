@@ -1118,6 +1118,83 @@ async function deletePortfolio(id) {
 }
 /* تعمیرات */
 async function loadRepairs(){const box=$("repairsList");box.textContent="در حال دریافت تعمیرات...";const {data:items,error}=await db.from("repair_items").select("*").order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!items?.length){box.textContent="هنوز تعمیری ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("repair_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=items.map(it=>{const imgs=(photos||[]).filter(x=>String(x.repair_id)===String(it.id));const group=t=>imgs.filter(x=>x.image_type===t).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر تعمیر" loading="lazy">`).join("");return `<div class="item"><h3>${escapeHTML(it.title)}</h3><p>نوع تعمیر: ${escapeHTML(it.category)}</p><p>برند خودرو: ${escapeHTML(it.vehicle_brand)}</p><p>مدل خودرو: ${escapeHTML(it.car_model)}</p><p>${escapeHTML(it.description)}</p><p class="status">${it.is_active?"نمایش در سایت":"عدم نمایش"}</p><p>قبل از تعمیر</p><div class="images">${group("before")}</div><p>بعد از تعمیر</p><div class="images">${group("after")}</div><p>تصاویر تکمیلی</p><div class="images">${group("normal")}</div><div class="actions"><button data-action="edit-repair" data-id="${it.id}">ویرایش</button><button class="secondary" data-action="toggle-repair" data-id="${it.id}" data-active="${!it.is_active}">${it.is_active?"عدم انتشار":"انتشار"}</button><button class="danger" data-action="delete-repair" data-id="${it.id}">حذف</button></div></div>`;}).join("");}
+  
+async function editRepair(id) {
+  const { data: repair, error } = await db
+    .from("repair_items")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) throw error;
+
+  const { data: photos, error: photosError } = await db
+    .from("repair_images")
+    .select("*")
+    .eq("repair_id", id)
+    .order("sort_order");
+
+  if (photosError) throw photosError;
+
+  editingRepair = id;
+  currentRepairPhotos = photos || [];
+
+  $("repairTitle").value = repair.title || "";
+  $("repairCategory").value = repair.category || "سایر";
+  $("repairBrand").value = repair.vehicle_brand || "";
+  $("repairModel").value = repair.car_model || "";
+  $("repairDescription").value = repair.description || "";
+
+  $("repairSlug").value = repair.slug || "";
+  $("repairSeoTitle").value = repair.seo_title || "";
+  $("repairSeoDescription").value = repair.seo_description || "";
+  $("repairMetaKeywords").value = repair.meta_keywords || "";
+
+  $("repairActive").checked = !!repair.is_active;
+
+  $("repairBeforePhotos").value = "";
+  $("repairAfterPhotos").value = "";
+  $("repairNormalPhotos").value = "";
+
+  const groups = {
+    before: $("repairExistingPreview"),
+    after: $("repairExistingPreview"),
+    normal: $("repairExistingPreview")
+  };
+
+  const labels = {
+    before: "قبل از تعمیر",
+    after: "بعد از تعمیر",
+    normal: "تصاویر تکمیلی"
+  };
+
+  $("repairExistingPreview").innerHTML = photos.length
+    ? Object.keys(labels).map(type => {
+        const images = photos.filter(p => p.image_type === type);
+
+        if (!images.length) return "";
+
+        return `
+          <p>${labels[type]}</p>
+          <div class="images">
+            ${images.map(p => `
+              <img src="${escapeHTML(p.image_url)}"
+                   alt="${labels[type]}">
+            `).join("")}
+          </div>
+        `;
+      }).join("")
+    : "<small>تصویری برای این تعمیر ثبت نشده است.</small>";
+
+  $("repairExisting").classList.remove("hidden");
+
+  $("repairFormTitle").textContent = "ویرایش تعمیر";
+  $("saveRepairBtn").textContent = "ذخیره تغییرات";
+  $("cancelRepairBtn").classList.remove("hidden");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
   async function toggleRepair(id, active) {
   const { error } = await db
     .from("repair_items")
