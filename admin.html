@@ -971,9 +971,19 @@ function resetRepairForm(){
 }
 
  
+
+    const record={
+      title,
+      category:$("portfolioCategory").value,
+      car_model:$("portfolioCarModel").value.trim()||null,
+      description:$("portfolioDescription").value.trim()||null,
+      is_active:$("portfolioActive").checked
+    };
+
 async function savePortfolio(){
   const title=$("portfolioTitle").value.trim();
   const files=Array.from($("portfolioPhotos").files);
+  const description=$("portfolioDescription").value.trim();
 
   if(!title){
     msg("portfolioMessage","عنوان نمونه‌کار را وارد کن.");
@@ -989,7 +999,22 @@ async function savePortfolio(){
       title,
       category:$("portfolioCategory").value,
       car_model:$("portfolioCarModel").value.trim()||null,
-      description:$("portfolioDescription").value.trim()||null,
+      description:description||null,
+
+      slug:slugify(
+        $("portfolioSlug").value.trim()||title
+      ),
+
+      seo_title:
+        $("portfolioSeoTitle").value.trim()||title,
+
+      seo_description:
+        $("portfolioSeoDescription").value.trim()||
+        description.slice(0,160)||null,
+
+      meta_keywords:
+        $("portfolioMetaKeywords").value.trim()||null,
+
       is_active:$("portfolioActive").checked
     };
 
@@ -1075,6 +1100,7 @@ async function savePortfolio(){
     $("savePortfolioBtn").disabled=false;
   }
 }
+
  
  async function togglePortfolio(id, active) {
   const { error } = await db
