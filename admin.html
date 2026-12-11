@@ -881,7 +881,8 @@ async function deleteProduct(id) {
   await loadProducts();
 }
 /* نمونه‌کارها */
-  async function editPortfolio(id) {
+  
+async function editPortfolio(id) {
   const { data: p, error } = await db
     .from("portfolio_items")
     .select("*")
@@ -905,8 +906,14 @@ async function deleteProduct(id) {
   $("portfolioCategory").value = p.category || "نصب مانیتور";
   $("portfolioCarModel").value = p.car_model || "";
   $("portfolioDescription").value = p.description || "";
-  $("portfolioActive").checked = !!p.is_active;
 
+  // اطلاعات سئو
+  $("portfolioSlug").value = p.slug || "";
+  $("portfolioSeoTitle").value = p.seo_title || "";
+  $("portfolioSeoDescription").value = p.seo_description || "";
+  $("portfolioMetaKeywords").value = p.meta_keywords || "";
+
+  $("portfolioActive").checked = !!p.is_active;
   $("portfolioPhotos").value = "";
 
   const images = [];
@@ -933,7 +940,8 @@ async function deleteProduct(id) {
   $("cancelPortfolioBtn").classList.remove("hidden");
 
   window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+}
+
 async function loadPortfolio(){const box=$("portfolioList");box.textContent="در حال دریافت نمونه‌کارها...";const {data:items,error}=await db.from("portfolio_items").select("*").order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!items?.length){box.textContent="هنوز نمونه‌کاری ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("portfolio_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=items.map(it=>{const imgs=(photos||[]).filter(x=>String(x.portfolio_id)===String(it.id));return `<div class="item"><h3>${escapeHTML(it.title)}</h3><p>دسته‌بندی: ${escapeHTML(it.category)}</p><p>مدل خودرو: ${escapeHTML(it.car_model)}</p><p>${escapeHTML(it.description)}</p><p class="status">${it.is_active?"نمایش در سایت":"عدم نمایش"}</p><div class="images">${it.image_url?`<img src="${escapeHTML(it.image_url)}" alt="نمونه‌کار">`:""}${imgs.filter(x=>x.image_url!==it.image_url).map(x=>`<img src="${escapeHTML(x.image_url)}" alt="تصویر نمونه‌کار" loading="lazy">`).join("")}</div><div class="actions"><button data-action="edit-portfolio" data-id="${it.id}">ویرایش</button><button class="secondary" data-action="toggle-portfolio" data-id="${it.id}" data-active="${!it.is_active}">${it.is_active?"عدم انتشار":"انتشار"}</button><button class="danger" data-action="delete-portfolio" data-id="${it.id}">حذف</button></div></div>`;}).join("");}
  
 function resetRepairForm(){
