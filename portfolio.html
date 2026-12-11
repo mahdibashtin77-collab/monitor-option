@@ -671,19 +671,6 @@ function renderPortfolio(list) {
 
     if (record.description) {
 
-      const shortDescription =
-        record.description.length > 110
-        ? record.description.slice(0,110) + "..."
-        : record.description;
-
-      card.appendChild(
-        createText(
-          "p",
-          "card-description",
-          shortDescription
-        )
-      );
-    }
 
     const button = document.createElement("button");
 
