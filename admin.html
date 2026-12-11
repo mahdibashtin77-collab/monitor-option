@@ -1344,6 +1344,7 @@ await loadRepairs();
     $("saveRepairBtn").disabled=false;
   }
 }
+
 function resetPortfolioForm(){
   editingPortfolio=null;
 
@@ -1351,6 +1352,13 @@ function resetPortfolioForm(){
   $("portfolioCategory").value="نصب مانیتور";
   $("portfolioCarModel").value="";
   $("portfolioDescription").value="";
+
+  // پاک کردن اطلاعات سئو
+  $("portfolioSlug").value="";
+  $("portfolioSeoTitle").value="";
+  $("portfolioSeoDescription").value="";
+  $("portfolioMetaKeywords").value="";
+
   $("portfolioPhotos").value="";
   $("portfolioPreview").innerHTML="";
   $("portfolioExistingPreview").innerHTML="";
@@ -1363,6 +1371,7 @@ function resetPortfolioForm(){
   $("savePortfolioBtn").textContent="ثبت نمونه‌کار";
   $("cancelPortfolioBtn").classList.add("hidden");
 }
+
   
 /* رویدادهای فرم و فهرست‌ها */
 
