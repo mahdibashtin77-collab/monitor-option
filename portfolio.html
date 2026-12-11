@@ -439,23 +439,6 @@ async function loadPortfolio() {
 loadPortfolio();
 </script>
 
-<script>
-const STORAGE_URL =
-"https://gjyfiznrvxizpoedfceu.supabase.co/storage/v1/object/public/portfolio/";
 
-document.querySelectorAll("img[data-storage]").forEach(img => {
-  const path = img.dataset.storage
-    .split("/")
-    .map(part => encodeURIComponent(part))
-    .join("/");
-
-  img.onerror = function() {
-    console.error("تصویر بارگذاری نشد:", path);
-  };
-
-  img.src = STORAGE_URL + path;
-  img.removeAttribute("data-storage");
-});
-</script>
 </body>
 </html>
