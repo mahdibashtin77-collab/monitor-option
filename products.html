@@ -1288,7 +1288,7 @@ try{
 
 const {data:products,error} = await db
 .from("products")
-.select("id,name,brand,model,description,price,image_url,created_at")
+.select("id,name,brand,model,description,price,image_url,created_at,slug")
 .eq("is_active",true)
 .order("created_at",{ascending:false});
 
