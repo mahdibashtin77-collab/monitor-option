@@ -1103,7 +1103,11 @@ return `
 
 ${imageHTML}
 
-<h2>${escapeHTML(product.name)}</h2>
+<h2>
+  <a href="/products/${encodeURIComponent(product.slug)}.html">
+    ${escapeHTML(product.name)}
+  </a>
+</h2>
 
 <div class="price">
 ${formatPrice(product.price)}
