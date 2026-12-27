@@ -445,7 +445,7 @@ async function showRepairs(){
           return `
             <img
               src="${repairEscape(url)}"
-              alt="${repairEscape("نمونه تعمیر " + item.title + " پس از تعمیر")}"
+              alt="${repairEscape("تصویر " + item.title + " - " + (type === "before" ? "قبل از تعمیر" : type === "after" ? "پس از تعمیر" : "تصویر تکمیلی"))}"
               loading="lazy"
             >
           `;
