@@ -537,7 +537,121 @@ async function toggleTaxonomy(table,id,active){
 
 
 /* محصولات */
-async function loadProducts(){const box=$("productsList");box.textContent="در حال دریافت محصولات...";const {data:products,error}=await db.from("products").select("*").order("created_at",{ascending:false,nullsFirst:false}).order("id",{ascending:false});if(error){box.textContent="خطا: "+error.message;return;}if(!products?.length){box.textContent="هنوز محصولی ثبت نشده است.";return;}const {data:photos,error:pe}=await db.from("product_images").select("*").order("sort_order");if(pe){box.textContent="خطا در دریافت تصاویر: "+pe.message;return;}box.innerHTML=products.map(p=>{const imgs=(photos||[]).filter(x=>String(x.product_id)===String(p.id));const extras=imgs.filter(x=>!x.is_main);const brandName=cachedBrands.find(b=>String(b.id)===String(p.brand_id))?.name||p.brand||"—";const categoryName=cachedCategories.find(c=>String(c.id)===String(p.category_id))?.name||"—";return `<div class="item"><h3>${escapeHTML(p.name)}</h3>${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`:""}<p>برند: ${escapeHTML(brandName)}</p><p>دسته‌بندی: ${escapeHTML(categoryName)}</p><p>مدل: ${escapeHTML(p.model)}</p><p>قیمت پایه: ${formatPrice(p.price)}</p><p>افزایش: ${escapeHTML(p.price_increase_percent??0)}٪ | تخفیف: ${escapeHTML(p.discount_percent??0)}٪</p><p>قیمت نهایی: ${p.price_on_request?"تماس برای قیمت":formatPrice(p.final_price)}</p><p>موجودی: ${escapeHTML(stockLabel(p.stock_status))} | انتشار: ${escapeHTML(p.publication_status||"—")}</p><p class="status">${p.is_active?"فعال":"غیرفعال"}${p.is_featured?" | ویژه":""}${p.is_bestseller?" | پرفروش":""}</p><div class="images">${extras.map(x=>`<img src="${escapeHTML(x.image_url)}" alt="${escapeHTML(x.alt_text||p.name)}" loading="lazy">`).join("")}</div><div class="actions"><button data-action="edit-product" data-id="${p.id}">ویرایش</button><button class="secondary" data-action="toggle-product" data-id="${p.id}" data-active="${!p.is_active}">${p.is_active?"غیرفعال‌کردن":"فعال‌کردن"}</button><button class="danger" data-action="delete-product" data-id="${p.id}">حذف</button></div></div>`;}).join("");}
+
+async function loadProducts(){
+  const box=$("productsList");
+  box.textContent="در حال دریافت محصولات...";
+
+  const {data:products,error}=await db
+    .from("products")
+    .select("*")
+    .order("created_at",{ascending:false,nullsFirst:false})
+    .order("id",{ascending:false});
+
+  if(error){
+    box.textContent="خطا: "+error.message;
+    return;
+  }
+
+  if(!products?.length){
+    box.textContent="هنوز محصولی ثبت نشده است.";
+    return;
+  }
+
+  const {data:photos,error:pe}=await db
+    .from("product_images")
+    .select("*")
+    .order("sort_order");
+
+  if(pe){
+    box.textContent="خطا در دریافت تصاویر: "+pe.message;
+    return;
+  }
+
+  box.innerHTML=products.map(p=>{
+    const imgs=(photos||[]).filter(
+      x=>String(x.product_id)===String(p.id)
+    );
+
+    const extras=imgs.filter(x=>!x.is_main);
+
+    const brandName=
+      cachedBrands.find(b=>String(b.id)===String(p.brand_id))?.name
+      ||p.brand||"—";
+
+    const categoryName=
+      cachedCategories.find(c=>String(c.id)===String(p.category_id))?.name
+      ||"—";
+
+    const slug=slugify(p.slug||p.name,"product");
+    const safeId=String(p.id).replace(/[^a-zA-Z0-9_-]/g,"");
+
+    const pageUrl=
+      `https://monitoroption.ir/products/${encodeURIComponent(slug)}-${encodeURIComponent(safeId)}.html`;
+
+    return `
+      <div class="item">
+        <h3>${escapeHTML(p.name)}</h3>
+
+        ${p.image_url
+          ? `<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}" loading="lazy">`
+          : ""}
+
+        <p>برند: ${escapeHTML(brandName)}</p>
+        <p>دسته‌بندی: ${escapeHTML(categoryName)}</p>
+        <p>مدل: ${escapeHTML(p.model)}</p>
+        <p>قیمت پایه: ${formatPrice(p.price)}</p>
+        <p>افزایش: ${escapeHTML(p.price_increase_percent??0)}٪ | تخفیف: ${escapeHTML(p.discount_percent??0)}٪</p>
+        <p>قیمت نهایی: ${p.price_on_request?"تماس برای قیمت":formatPrice(p.final_price)}</p>
+        <p>موجودی: ${escapeHTML(stockLabel(p.stock_status))} | انتشار: ${escapeHTML(p.publication_status||"—")}</p>
+
+        <p class="status">
+          ${p.is_active?"فعال":"غیرفعال"}
+          ${p.is_featured?" | ویژه":""}
+          ${p.is_bestseller?" | پرفروش":""}
+        </p>
+
+        <div class="portfolio-link">
+          <p>لینک اختصاصی محصول:</p>
+          <input
+            type="text"
+            readonly
+            value="${escapeHTML(pageUrl)}"
+            style="width:100%;direction:ltr;text-align:left"
+          >
+
+          <button type="button"
+            onclick="navigator.clipboard.writeText('${pageUrl}')">
+            کپی لینک
+          </button>
+
+          <a href="${pageUrl}" target="_blank" rel="noopener">
+            مشاهده صفحه
+          </a>
+        </div>
+
+        <div class="images">
+          ${extras.map(x=>
+            `<img src="${escapeHTML(x.image_url)}"
+              alt="${escapeHTML(x.alt_text||p.name)}"
+              loading="lazy">`
+          ).join("")}
+        </div>
+
+        <div class="actions">
+          <button data-action="edit-product" data-id="${p.id}">ویرایش</button>
+          <button class="secondary" data-action="toggle-product"
+            data-id="${p.id}" data-active="${!p.is_active}">
+            ${p.is_active?"غیرفعال‌کردن":"فعال‌کردن"}
+          </button>
+          <button class="danger" data-action="delete-product"
+            data-id="${p.id}">حذف</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
 function stockLabel(v){return ({available:"موجود",unavailable:"ناموجود",preorder:"قابل سفارش"})[v]||v||"—";}
 function resetProductForm(){editingProduct=null;["productName","productModel","productPrice","productIncrease","productDiscount","productBrandText","productDescription","productSlug","seoTitle","seoDescription","metaKeywords","productPhotos","productReplaceImage"].forEach(id=>$(id).value="");$("productCategory").value="";$("productBrandSelect").value="";$("productIncrease").value="0";$("productDiscount").value="0";$("productStock").value="available";$("publicationStatus").value="published";$("featuredOrder").value="0";$("priceOnRequest").checked=false;$("productActive").checked=true;$("productFeatured").checked=false;$("productBestseller").checked=false;$("productCurrentImage").classList.add("hidden");$("productReplaceImage").classList.add("hidden");$("productReplaceLabel").classList.add("hidden");$("productCurrentPreview").innerHTML="";currentProductPhotos=[];currentProductHasMain=false;$("productPreview").innerHTML="";revokePreview("productPreview");$("productFormTitle").textContent="افزودن محصول جدید";$("saveProductBtn").textContent="ذخیره محصول";$("cancelProductBtn").classList.add("hidden");$("calculatedPrice").textContent="قیمت نهایی: ثبت نشده";}
 
