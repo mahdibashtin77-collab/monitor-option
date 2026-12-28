@@ -678,9 +678,22 @@ function renderPortfolio(list) {
       card.appendChild(noImage);
     }
 
-    card.appendChild(
-      createText("h3", "", record.title)
-    );
+    const titleHeading = document.createElement("h3");
+
+if (record.detailUrl) {
+  const titleLink = document.createElement("a");
+
+  titleLink.href = record.detailUrl;
+  titleLink.textContent = record.title;
+  titleLink.style.color = "var(--gold2)";
+  titleLink.style.textDecoration = "none";
+
+  titleHeading.appendChild(titleLink);
+} else {
+  titleHeading.textContent = record.title;
+}
+
+card.appendChild(titleHeading);
 
 
 
