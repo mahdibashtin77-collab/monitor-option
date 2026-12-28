@@ -616,14 +616,26 @@ function prepareItem(item, photos) {
     getValue(item, ["name"])
   ].join(" ").toLowerCase();
 
-  return {
-    item,
-    title,
-    subtitle,
-    description,
-    images,
-    searchText
-  };
+  const slug = getValue(item, [
+  "slug",
+  "seo_slug",
+  "url_slug",
+  "custom_slug"
+]);
+
+const detailUrl = slug && item.id
+  ? `/portfolio/${slug}-${item.id}.html`
+  : "";
+
+return {
+  item,
+  title,
+  subtitle,
+  description,
+  images,
+  searchText,
+  detailUrl
+};
 }
 
 // نمایش کارت‌ها
