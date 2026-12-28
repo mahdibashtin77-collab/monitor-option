@@ -607,25 +607,14 @@ function prepareItem(item, photos) {
   }
 
   const searchText = [
-    title,
-    brand,
-    model,
-    category,
-    description,
-    getValue(item, ["car_name"]),
-    getValue(item, ["name"])
-  ].join(" ").toLowerCase();
-
-  const slug = getValue(item, [
-  "slug",
-  "seo_slug",
-  "url_slug",
-  "custom_slug"
-]);
-
-const detailUrl = slug && item.id
-  ? `/portfolio/${slug}-${item.id}.html`
-  : "";
+  title,
+  brand,
+  model,
+  category,
+  description,
+  getValue(item, ["car_name"]),
+  getValue(item, ["name"])
+].join(" ").toLowerCase();
 
 const slug = getValue(item, [
   "slug",
